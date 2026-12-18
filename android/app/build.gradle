@@ -20,10 +20,12 @@ if (useReleaseKeystore) {
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode') ?: '1'
 def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
 
+kotlinDaemonJvmArgs = ['-XX:+UseParallelGC']
+
 android {
     namespace "com.melika.nekaseda"
     compileSdk 36
-    ndkVersion "25.1.8937393"
+    ndkVersion "27.0.12077973"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
