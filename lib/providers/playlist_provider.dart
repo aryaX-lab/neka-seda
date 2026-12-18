@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../models/song.dart';
 import '../models/artist.dart';
 import '../models/artist_archive.dart';
@@ -15,7 +15,6 @@ class PlaylistProvider extends ChangeNotifier {
   List<Artist> get artists => _artists;
   bool get isLoading => _isLoading;
 
-  // دریافت همه آهنگ‌ها از همه آرتیست‌ها
   List<Song> get allSongs {
     final songs = <Song>[];
     for (final archive in _archives.values) {
@@ -24,17 +23,16 @@ class PlaylistProvider extends ChangeNotifier {
     return songs;
   }
 
-  // فیلتر بر اساس ژانر
   List<Song> byGenre(String genre) {
     return allSongs.where((s) => s.genre == genre).toList();
   }
 
-  // بارگذاری لیست آرتیست‌ها
   Future<void> loadArtists({bool force = false}) async {
     _isLoading = true;
     notifyListeners();
     try {
-      _artists = await _dataService.fetchArtists(forceRefresh: force);
+      _artists.clear();
+      _artists.addAll(await _dataService.fetchArtists(forceRefresh: force));
       if (_artists.isNotEmpty) {
         _baseUrl = _dataService.baseUrl;
       }
@@ -45,7 +43,6 @@ class PlaylistProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // بارگذاری آرشیو یک آرتیست
   Future<ArtistArchive?> loadArchive(String artistId, {bool force = false}) async {
     try {
       final archive = await _dataService.fetchArchive(artistId, forceRefresh: force);
@@ -58,7 +55,6 @@ class PlaylistProvider extends ChangeNotifier {
     }
   }
 
-  // بارگذاری همه آرشیوها
   Future<void> loadAllArchives() async {
     for (final artist in _artists) {
       await loadArchive(artist.id);

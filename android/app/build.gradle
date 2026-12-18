@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id "com.android.application"
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
@@ -24,8 +24,8 @@ if (flutterVersionName == null) {
 
 android {
     namespace "com.melika.nekaseda"
-    compileSdk 34`n    ndkVersion "25.1.8937393"
-    ndkVersion flutter.ndkVersion
+    compileSdk 34
+    ndkVersion "25.1.8937393"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -38,7 +38,7 @@ android {
 
     defaultConfig {
         applicationId "com.melika.nekaseda"
-        minSdkVersion flutter.minSdkVersion
+        minSdk 21
         targetSdk 34
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -54,4 +54,3 @@ android {
 flutter {
     source '../..'
 }
-

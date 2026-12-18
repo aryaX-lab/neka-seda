@@ -1,6 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/artist_provider.dart';
 import '../providers/playlist_provider.dart';
 import '../providers/library_provider.dart';
 import '../utils/constants.dart';
@@ -20,9 +19,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<PlaylistProvider>().loadArtists().then((_) {
-        context.read<PlaylistProvider>().loadAllArchives();
-      });
+      final pl = context.read<PlaylistProvider>();
+      pl.loadArtists().then((_) => pl.loadAllArchives());
     });
   }
 
@@ -37,14 +35,13 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('نکا صدا'),
         actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () => Navigator.pushNamed(context, '/search')),
           IconButton(icon: const Icon(Icons.directions_car), onPressed: () => Navigator.pushNamed(context, '/driving')),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (lib.history.isNotEmpty) ...[
+          if (lib.history.isNotEmpty && allSongs.isNotEmpty) ...[
             const Text('اخیراً پخش‌شده', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             ...allSongs.where((s) => lib.history.contains(s.id)).take(3).map((s) => SongTile(song: s, contextList: allSongs)),
