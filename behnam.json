@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-18T10:00:00Z",
+  "songs": [
+    {
+      "id": "behnam01",
+      "title": "آهنگ بهنام",
+      "artist": "بهنام حسن‌زاده",
+      "genre": "shotti",
+      "audio": "audio/behnam/behnam.mp3",
+      "cover": "covers/behnam.jpg",
+      "durationMs": 215000
+    }
+  ]
+}

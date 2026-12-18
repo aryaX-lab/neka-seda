@@ -1,0 +1,38 @@
+name: Build Release APK
+
+on:
+  push:
+    tags:
+      - 'v*' # این خط باعث می‌شود با هر بار ساخت تگ (مثل v1.0.0) فرآیند شروع شود
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # استفاده از سرور لینوکس گیت‌هاب (سریع و بدون تحریم)
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17' # هماهنگ با تنظیمات build.gradle ما
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5' # نسخه پایدار و هماهنگ با پروژه
+          channel: 'stable'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true # تولید خودکار توضیحات انتشار

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-18T10:00:00Z",
+  "artists": [
+    {
+      "id": "behnam",
+      "name": "بهنام حسن‌زاده",
+      "photo": "covers/behnam.jpg",
+      "archiveUrl": "artists/behnam.json"
+    }
+  ]
+}
