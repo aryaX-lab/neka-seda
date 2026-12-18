@@ -57,6 +57,17 @@ android {
             signingConfig useReleaseKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def name = "neka-seda-${variant.versionName}.apk"
+            outputFileName = name
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.media:media:1.7.0"
 }
 
 flutter { source '../..' }
