@@ -94,56 +94,61 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
     else { repIcon = Icons.repeat; repColor = null; }
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
       appBar: AppBar(title: const Text('در حال پخش'), actions: [
         IconButton(icon: const Icon(Icons.queue_music), onPressed: () => _queueSheet(context)),
         IconButton(icon: Icon(Icons.bedtime, color: player.sleepUntil != null ? accent : null), onPressed: () => _sleepSheet(context)),
       ]),
-      body: Container(
-        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [Color.lerp(accent, Colors.black, 0.5)!, Colors.black])),
-        child: SafeArea(child: ListView(padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8), children: [
+      body: Stack(children: [
+        Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            heightFactor: 0.42,
+            child: DecoratedBox(decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color.lerp(accent, Colors.black, 0.45)!, Colors.transparent]))),
+          ),
+        ),
+        SafeArea(child: ListView(padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8), children: [
           Center(child: CoverImage(url: url, size: coverSize, radius: 28))
             .animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
           const SizedBox(height: 28),
-          Text(song.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white)),
+          Text(song.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           const SizedBox(height: 6),
-          Text(song.artist, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+          Text(song.artist, textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 20),
           StreamBuilder<Duration>(stream: player.handler.player.positionStream, initialData: player.position,
             builder: (c, snap) {
               final pos = snap.data ?? Duration.zero; final dur = player.duration;
               final maxMs = dur.inMilliseconds <= 0 ? 1 : dur.inMilliseconds;
               return Column(children: [
-                SliderTheme(data: SliderTheme.of(context).copyWith(activeTrackColor: accent, thumbColor: Colors.white),
+                SliderTheme(data: SliderTheme.of(context).copyWith(activeTrackColor: accent, thumbColor: accent),
                   child: Slider(value: pos.inMilliseconds.clamp(0, maxMs).toDouble(), max: maxMs.toDouble(),
                     onChanged: (v) => player.seek(Duration(milliseconds: v.round())))),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text(Formatters.dur(pos), style: const TextStyle(color: Colors.white70)),
-                  Text(Formatters.dur(dur), style: const TextStyle(color: Colors.white70)),
+                  Text(Formatters.dur(pos)), Text(Formatters.dur(dur)),
                 ]),
               ]);
             }),
           const SizedBox(height: 12),
           Directionality(textDirection: TextDirection.ltr, child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            IconButton(icon: Icon(Icons.shuffle, color: player.shuffle ? accent : Colors.white70), onPressed: player.toggleShuffle),
-            IconButton(iconSize: 42, color: Colors.white, icon: const Icon(Icons.skip_previous_rounded), onPressed: player.previous),
+            IconButton(icon: Icon(Icons.shuffle, color: player.shuffle ? accent : null), onPressed: player.toggleShuffle),
+            IconButton(iconSize: 42, icon: const Icon(Icons.skip_previous_rounded), onPressed: player.previous),
             Container(width: 78, height: 78,
               decoration: BoxDecoration(shape: BoxShape.circle, color: accent,
-                boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.5), blurRadius: 24, offset: const Offset(0, 6))]),
+                boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.4), blurRadius: 22, offset: const Offset(0, 6))]),
               child: player.isBuffering
-                ? const Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
+                ? const Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white))
                 : IconButton(iconSize: 44, color: Colors.white, icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded), onPressed: player.playPause)),
-            IconButton(iconSize: 42, color: Colors.white, icon: const Icon(Icons.skip_next_rounded), onPressed: player.next),
-            IconButton(icon: Icon(repIcon, color: repColor ?? Colors.white70), onPressed: player.cycleRepeat),
+            IconButton(iconSize: 42, icon: const Icon(Icons.skip_next_rounded), onPressed: player.next),
+            IconButton(icon: Icon(repIcon, color: repColor), onPressed: player.cycleRepeat),
           ])),
           const SizedBox(height: 20),
           Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            IconButton(icon: Icon(isFav ? Icons.favorite : Icons.favorite_border, color: isFav ? Colors.redAccent : Colors.white70),
+            IconButton(icon: Icon(isFav ? Icons.favorite : Icons.favorite_border, color: isFav ? Colors.redAccent : null),
               onPressed: () => lib.toggleFavorite(song)),
             PopupMenuButton<double>(initialValue: player.speed, onSelected: player.setSpeed,
               itemBuilder: (c) => _speedItems,
-              child: Chip(label: Text('سرعت ${player.speed}×', style: const TextStyle(color: Colors.white)), backgroundColor: Colors.white24)),
+              child: Chip(label: Text('سرعت ${player.speed}×'))),
             TextButton.icon(
               onPressed: downloading ? null : () async {
                 final m = ScaffoldMessenger.of(context);
@@ -160,11 +165,11 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                   m.showSnackBar(SnackBar(content: Text(ok ? 'دانلود کامل شد.' : 'دانلود ناموفق بود.')));
                 }
               },
-              icon: Icon(cached ? Icons.offline_pin : Icons.download_for_offline_outlined, color: Colors.white),
-              label: Text(downloading ? 'در حال دانلود…' : cached ? 'حذف دانلود' : 'دانلود آفلاین', style: const TextStyle(color: Colors.white))),
+              icon: Icon(cached ? Icons.offline_pin : Icons.download_for_offline_outlined),
+              label: Text(downloading ? 'در حال دانلود…' : cached ? 'حذف دانلود' : 'دانلود آفلاین')),
           ]),
         ])),
-      ),
+      ]),
     );
   }
 }
