@@ -1,9 +1,12 @@
-﻿name: Build Release APK
+name: Build Release APK
 
 on:
   push:
     tags:
       - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -29,6 +32,12 @@ jobs:
 
       - name: Build Release APK
         run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: neka-seda-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK to GitHub Release
         uses: softprops/action-gh-release@v2
