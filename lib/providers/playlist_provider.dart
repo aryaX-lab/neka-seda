@@ -1,29 +1,67 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/material.dart';
 import '../models/song.dart';
-import '../services/playlist_service.dart';
-import '../services/settings_service.dart';
+import '../models/artist.dart';
+import '../models/artist_archive.dart';
+import '../services/data_service.dart';
 
 class PlaylistProvider extends ChangeNotifier {
-  final PlaylistService service;
-  final SettingsService settings;
+  final DataService _dataService = DataService();
+  String _baseUrl = '';
+  final List<Artist> _artists = [];
+  final Map<String, ArtistArchive> _archives = {};
+  bool _isLoading = false;
 
-  PlaylistProvider(this.service, this.settings) {
-    service.addListener(notifyListeners);
+  String get baseUrl => _baseUrl;
+  List<Artist> get artists => _artists;
+  bool get isLoading => _isLoading;
+
+  // دریافت همه آهنگ‌ها از همه آرتیست‌ها
+  List<Song> get allSongs {
+    final songs = <Song>[];
+    for (final archive in _archives.values) {
+      songs.addAll(archive.songs);
+    }
+    return songs;
   }
 
-  List<Song> get songs => service.songs;
-  bool get loading => service.loading;
-  String? get error => service.error;
-  String get baseUrl => settings.baseUrl;
-
-  List<Song> byGenre(String g) => service.songsByGenre(g);
-  Song? byId(String id) => service.findById(id);
-
-  Future<void> refresh() async {
-    await service.refresh(effectiveBaseUrl: settings.baseUrl);
+  // فیلتر بر اساس ژانر
+  List<Song> byGenre(String genre) {
+    return allSongs.where((s) => s.genre == genre).toList();
   }
 
-  Future<void> loadCache() async {
-    await service.loadFromCache();
+  // بارگذاری لیست آرتیست‌ها
+  Future<void> loadArtists({bool force = false}) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      _artists = await _dataService.fetchArtists(forceRefresh: force);
+      if (_artists.isNotEmpty) {
+        _baseUrl = _dataService.baseUrl;
+      }
+    } catch (e) {
+      print('Error loading artists: $e');
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  // بارگذاری آرشیو یک آرتیست
+  Future<ArtistArchive?> loadArchive(String artistId, {bool force = false}) async {
+    try {
+      final archive = await _dataService.fetchArchive(artistId, forceRefresh: force);
+      _archives[artistId] = archive;
+      notifyListeners();
+      return archive;
+    } catch (e) {
+      print('Error loading archive for $artistId: $e');
+      return null;
+    }
+  }
+
+  // بارگذاری همه آرشیوها
+  Future<void> loadAllArchives() async {
+    for (final artist in _artists) {
+      await loadArchive(artist.id);
+    }
   }
 }

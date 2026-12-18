@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/player_provider.dart';
 import 'cover_image.dart';
@@ -23,7 +23,7 @@ class MiniPlayer extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CoverImage(url: song.absoluteCoverUrl(player.handler?.setBaseUrl ?? ''), size: 50),
+                CoverImage(url: song.absoluteCoverUrl(player.handler?.baseUrl ?? ''), size: 50),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

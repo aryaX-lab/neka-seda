@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:audio_service/audio_service.dart';
@@ -15,7 +15,6 @@ import 'screens/artists_screen.dart';
 import 'screens/artist_details_screen.dart';
 import 'screens/genre_screen.dart';
 import 'screens/driving_mode_screen.dart';
-// Import other screens as needed (search, now_playing, settings, library)
 
 late NekaSedaAudioHandler audioHandler;
 
@@ -51,7 +50,6 @@ class NekaSedaApp extends StatelessWidget {
       child: Consumer<SettingsProvider>(
         builder: (context, settings, child) {
           final player = context.read<PlayerProvider>();
-          // Initialize player with handler and baseUrl once providers are ready
           WidgetsBinding.instance.addPostFrameCallback((_) {
             player.init(audioHandler, context.read<LibraryProvider>(), settings.baseUrl);
           });
@@ -76,7 +74,6 @@ class NekaSedaApp extends StatelessWidget {
               '/genre': (context) => GenreScreen(genreKey: ModalRoute.of(context)!.settings.arguments as String),
               '/artist_details': (context) => ArtistDetailsScreen(artistId: ModalRoute.of(context)!.settings.arguments as String),
               '/driving': (context) => const DrivingModeScreen(),
-              // Add '/search', '/now_playing', '/settings', '/library' routes here
             },
           );
         },

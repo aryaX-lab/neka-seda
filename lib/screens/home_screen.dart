@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/artist_provider.dart';
 import '../providers/playlist_provider.dart';
@@ -20,8 +20,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ArtistProvider>().loadArtists();
-      context.read<PlaylistProvider>().loadAllSongs();
+      context.read<PlaylistProvider>().loadArtists().then((_) {
+        context.read<PlaylistProvider>().loadAllArchives();
+      });
     });
   }
 
@@ -29,21 +30,24 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final pl = context.watch<PlaylistProvider>();
     final lib = context.watch<LibraryProvider>();
-    final artists = context.watch<ArtistProvider>().artists;
+    final artists = pl.artists;
+    final allSongs = pl.allSongs;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('نکا صدا'), actions: [
-        IconButton(icon: const Icon(Icons.search), onPressed: () => Navigator.pushNamed(context, '/search')),
-        IconButton(icon: const Icon(Icons.directions_car), onPressed: () => Navigator.pushNamed(context, '/driving')),
-      ]),
+      appBar: AppBar(
+        title: const Text('نکا صدا'),
+        actions: [
+          IconButton(icon: const Icon(Icons.search), onPressed: () => Navigator.pushNamed(context, '/search')),
+          IconButton(icon: const Icon(Icons.directions_car), onPressed: () => Navigator.pushNamed(context, '/driving')),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           if (lib.history.isNotEmpty) ...[
             const Text('اخیراً پخش‌شده', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            // Simplified: show first 3 history songs if they exist in current playlist
-            ...pl.allSongs.where((s) => lib.history.contains(s.id)).take(3).map((s) => SongTile(song: s, contextList: pl.allSongs)),
+            ...allSongs.where((s) => lib.history.contains(s.id)).take(3).map((s) => SongTile(song: s, contextList: allSongs)),
             const SizedBox(height: 24),
           ],
           const Text('هنرمندان', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),

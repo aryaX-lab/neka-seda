@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:audio_service/audio_service.dart';
 import '../models/song.dart';
 import '../services/audio_handler.dart';
 import '../services/library_provider.dart';
@@ -24,9 +23,9 @@ class PlayerProvider extends ChangeNotifier {
     if (idx >= 0 && idx < _playlist.length) return _playlist[idx];
     return null;
   }
-  bool get shuffle => _handler?._player.shuffleModeEnabled ?? false;
-  LoopMode get repeatMode => _handler?._player.loopMode ?? LoopMode.off;
-  double get speed => _handler?._player.speed ?? 1.0;
+  bool get shuffle => _handler?.player.shuffleModeEnabled ?? false;
+  LoopMode get repeatMode => _handler?.player.loopMode ?? LoopMode.off;
+  double get speed => _handler?.player.speed ?? 1.0;
 
   Future<void> init(NekaSedaAudioHandler handler, LibraryProvider lib, String baseUrl) async {
     _handler = handler;
@@ -53,10 +52,17 @@ class PlayerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> next() => _handler?.skipToNext() ?? Future.value();
-  Future<void> previous() => _handler?.skipToPrevious() ?? Future.value();
+  Future<void> next() async {
+    await _handler?.skipToNext();
+  }
   
-  Future<void> seek(Duration pos) => _handler?.seek(pos) ?? Future.value();
+  Future<void> previous() async {
+    await _handler?.skipToPrevious();
+  }
+  
+  Future<void> seek(Duration pos) async {
+    await _handler?.seek(pos);
+  }
 
   Future<void> toggleShuffle() async {
     await _handler?.setShuffle(!shuffle);
@@ -68,7 +74,7 @@ class PlayerProvider extends ChangeNotifier {
     if (repeatMode == LoopMode.off) next = LoopMode.all;
     else if (repeatMode == LoopMode.all) next = LoopMode.one;
     else next = LoopMode.off;
-    await _handler?.setRepeatMode(next);
+    await _handler?.setLoopMode(next);
     notifyListeners();
   }
 

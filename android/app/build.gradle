@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id "com.android.application"
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
@@ -24,7 +24,7 @@ if (flutterVersionName == null) {
 
 android {
     namespace "com.melika.nekaseda"
-    compileSdk 34
+    compileSdk 34`n    ndkVersion "25.1.8937393"
     ndkVersion flutter.ndkVersion
 
     compileOptions {
@@ -54,3 +54,4 @@ android {
 flutter {
     source '../..'
 }
+

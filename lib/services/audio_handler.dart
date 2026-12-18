@@ -1,4 +1,4 @@
-import 'package:audio_service/audio_service.dart';
+﻿import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import '../models/song.dart';
 import '../utils/constants.dart';
@@ -8,6 +8,11 @@ class NekaSedaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandl
   final List<Song> _playlist = [];
   String _baseUrl = AppConstants.defaultBaseUrl;
   int _currentIndex = 0;
+
+  AudioPlayer get player => _player;
+  String get baseUrl => _baseUrl;
+  List<Song> get playlist => List.unmodifiable(_playlist);
+  int get currentIndex => _currentIndex;
 
   NekaSedaAudioHandler() {
     _player.playbackEventStream.listen(_broadcastState);
@@ -36,12 +41,11 @@ class NekaSedaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandl
     final mediaItem = song.toMediaItem(_baseUrl);
     
     queue.add(mediaItem);
-    mediaItem.add(mediaItem);
+    mediaItemSubject.add(mediaItem);
     
     try {
       await _player.setUrl(song.absoluteAudioUrl(_baseUrl));
     } catch (e) {
-      // Handle 403/404 gracefully
       print('Error loading audio: $e');
     }
   }
@@ -77,8 +81,10 @@ class NekaSedaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandl
 
   @override
   Future<void> play() => _player.play();
+  
   @override
   Future<void> pause() => _player.pause();
+  
   @override
   Future<void> seek(Duration position) => _player.seek(position);
   
@@ -102,7 +108,7 @@ class NekaSedaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandl
     await _player.setShuffleModeEnabled(shuffle);
   }
 
-  Future<void> setRepeatMode(LoopMode mode) async {
+  Future<void> setLoopMode(LoopMode mode) async {
     await _player.setLoopMode(mode);
   }
 
@@ -114,11 +120,5 @@ class NekaSedaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandl
   Future<void> stop() async {
     await _player.stop();
     await super.stop();
-  }
-
-  @override
-  Future<void> dispose() async {
-    await _player.dispose();
-    super.dispose();
   }
 }
