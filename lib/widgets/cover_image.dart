@@ -4,12 +4,18 @@ import 'package:flutter/material.dart';
 class CoverImage extends StatelessWidget {
   final String url;
   final double size;
-  const CoverImage({super.key, required this.url, this.size = 100});
+  final double radius;
+  const CoverImage({
+    super.key,
+    required this.url,
+    this.size = 100,
+    this.radius = 8,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(radius),
       child: CachedNetworkImage(
         imageUrl: url,
         width: size,
@@ -25,7 +31,7 @@ class CoverImage extends StatelessWidget {
           width: size,
           height: size,
           color: Colors.grey.shade800,
-          child: const Icon(Icons.error, color: Colors.white54),
+          child: const Icon(Icons.music_note, color: Colors.white54),
         ),
       ),
     );

@@ -1,213 +1,220 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:audio_service/audio_service.dart';
-import '../providers/player_provider.dart';
-import '../providers/playlist_provider.dart';
+import '../providers/catalog_provider.dart';
 import '../providers/library_provider.dart';
+import '../providers/player_provider.dart';
 import '../services/audio_handler.dart';
-import '../utils/constants.dart';
+import '../services/cache_manager.dart';
 import '../utils/formatters.dart';
 import '../widgets/cover_image.dart';
 
-class NowPlayingScreen extends StatelessWidget {
+class NowPlayingScreen extends StatefulWidget {
   const NowPlayingScreen({super.key});
+
+  @override
+  State<NowPlayingScreen> createState() => _NowPlayingScreenState();
+}
+
+class _NowPlayingScreenState extends State<NowPlayingScreen> {
+  bool _busy = false;
 
   @override
   Widget build(BuildContext context) {
     final player = context.watch<PlayerProvider>();
-    final pl = context.read<PlaylistProvider>();
-    final lib = context.read<LibraryProvider>();
-    final item = player.mediaItem;
+    final lib = context.watch<LibraryProvider>();
+    final catalog = context.read<CatalogProvider>();
+    final song = player.currentSong;
 
-    if (item == null) {
+    if (song == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('در حال پخش')),
-        body: const Center(child: Text('آهنگی پخش نمی‌شود.')),
+        body: const Center(child: Text('آهنگی انتخاب نشده است.')),
       );
     }
 
-    final song = pl.byId(item.id);
-    final coverUrl = song?.absoluteCoverUrl(pl.baseUrl) ?? '';
-    final isFav = song != null && lib.isFavorite(song.id);
+    final isFav = lib.isFavorite(song.id);
+    final status = CacheManager.instance.statusOf(song.id);
+    final downloading = _busy || status == 'downloading';
+    final cached = status == 'cached';
+    final coverSize = MediaQuery.of(context).size.width - 64;
+
+    IconData repeatIcon;
+    Color? repeatColor;
+    if (player.repeatMode == AppRepeatMode.one) {
+      repeatIcon = Icons.repeat_one_on;
+      repeatColor = Theme.of(context).colorScheme.primary;
+    } else if (player.repeatMode == AppRepeatMode.all) {
+      repeatIcon = Icons.repeat_on;
+      repeatColor = Theme.of(context).colorScheme.primary;
+    } else {
+      repeatIcon = Icons.repeat;
+      repeatColor = null;
+    }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('در حال پخش'),
-        actions: [
-          if (song != null)
-            IconButton(
-              icon: Icon(isFav ? Icons.favorite : Icons.favorite_border,
-                  color: isFav ? Colors.redAccent : null),
-              onPressed: () => lib.toggleFavorite(song.id),
-            ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: CoverImage(
-                    url: coverUrl,
-                    size: 320,
-                    radius: 20,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              item.title ?? '',
+      appBar: AppBar(title: const Text('در حال پخش')),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+        children: [
+          Center(
+            child: CoverImage(
+                url: song.absoluteCoverUrl(catalog.baseUrl),
+                size: coverSize,
+                radius: 16),
+          ),
+          const SizedBox(height: 24),
+          Text(song.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${item.artist ?? ''} • ${AppConstants.genreLabel(item.album ?? '')}',
+              style:
+                  const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(song.artist,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 15,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 24),
-            _SeekBar(player: player),
-            const SizedBox(height: 12),
-            _ControlsRow(player: player),
-            const SizedBox(height: 16),
-            _SpeedRow(player: player),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SeekBar extends StatelessWidget {
-  final PlayerProvider player;
-  const _SeekBar({required this.player});
-
-  @override
-  Widget build(BuildContext context) {
-    final dur = player.duration ?? Duration.zero;
-    return StreamBuilder<Duration>(
-      stream: player.handler.positionStream,
-      builder: (_, snap) {
-        final pos = snap.data ?? Duration.zero;
-        final maxMs = dur.inMilliseconds == 0 ? 1 : dur.inMilliseconds;
-        return Column(
-          children: [
-            Slider(
-              value: (pos.inMilliseconds).clamp(0, maxMs).toDouble(),
-              max: maxMs.toDouble(),
-              onChanged: (v) =>
-                  player.seek(Duration(milliseconds: v.round())),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 16),
+          StreamBuilder<Duration>(
+            stream: player.handler.player.positionStream,
+            initialData: player.position,
+            builder: (context, snap) {
+              final pos = snap.data ?? Duration.zero;
+              final dur = player.duration;
+              final maxMs =
+                  dur.inMilliseconds <= 0 ? 1 : dur.inMilliseconds;
+              final value =
+                  pos.inMilliseconds.clamp(0, maxMs).toDouble();
+              return Column(
                 children: [
-                  Text(Formatters.duration(pos.inMilliseconds)),
-                  Text(Formatters.duration(dur.inMilliseconds)),
+                  Slider(
+                    value: value,
+                    max: maxMs.toDouble(),
+                    onChanged: (v) =>
+                        player.seek(Duration(milliseconds: v.round())),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(Formatters.dur(pos)),
+                      Text(Formatters.dur(dur)),
+                    ],
+                  ),
                 ],
-              ),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                IconButton(
+                  icon: Icon(Icons.shuffle,
+                      color: player.shuffle
+                          ? Theme.of(context).colorScheme.primary
+                          : null),
+                  onPressed: player.toggleShuffle,
+                ),
+                IconButton(
+                  iconSize: 44,
+                  icon: const Icon(Icons.skip_previous_rounded),
+                  onPressed: player.previous,
+                ),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  child: player.isBuffering
+                      ? const Padding(
+                          padding: EdgeInsets.all(20),
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 3),
+                        )
+                      : IconButton(
+                          iconSize: 44,
+                          color: Colors.white,
+                          icon: Icon(player.isPlaying
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded),
+                          onPressed: player.playPause,
+                        ),
+                ),
+                IconButton(
+                  iconSize: 44,
+                  icon: const Icon(Icons.skip_next_rounded),
+                  onPressed: player.next,
+                ),
+                IconButton(
+                  icon: Icon(repeatIcon, color: repeatColor),
+                  onPressed: player.cycleRepeat,
+                ),
+              ],
             ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ControlsRow extends StatelessWidget {
-  final PlayerProvider player;
-  const _ControlsRow({required this.player});
-
-  IconData _repeatIcon() {
-    switch (player.repeatMode) {
-      case PlayerRepeatMode.none:
-        return Icons.repeat;
-      case PlayerRepeatMode.all:
-        return Icons.repeat_on;
-      case PlayerRepeatMode.one:
-        return Icons.repeat_one_on;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        IconButton(
-          tooltip: 'پخش تصادفی',
-          iconSize: 28,
-          icon: Icon(Icons.shuffle,
-              color: player.shuffle ? Theme.of(context).colorScheme.primary : null),
-          onPressed: () => player.toggleShuffle(),
-        ),
-        IconButton(
-          iconSize: 40,
-          icon: const Icon(Icons.skip_previous_rounded),
-          onPressed: () => player.previous(),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(72, 72),
-            shape: const CircleBorder(),
           ),
-          onPressed: () => player.playPause(),
-          child: Icon(
-            player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            size: 36,
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton(
+                icon: Icon(
+                  isFav ? Icons.favorite : Icons.favorite_border,
+                  color: isFav ? Colors.redAccent : null,
+                ),
+                onPressed: () => lib.toggleFavorite(song),
+              ),
+              PopupMenuButton<double>(
+                initialValue: player.speed,
+                onSelected: player.setSpeed,
+                itemBuilder: (ctx) => const [
+                  PopupMenuItem(value: 0.5, child: Text('سرعت 0.5×')),
+                  PopupMenuItem(value: 0.75, child: Text('سرعت 0.75×')),
+                  PopupMenuItem(value: 1.0, child: Text('سرعت 1×')),
+                  PopupMenuItem(value: 1.25, child: Text('سرعت 1.25×')),
+                  PopupMenuItem(value: 1.5, child: Text('سرعت 1.5×')),
+                  PopupMenuItem(value: 2.0, child: Text('سرعت 2×')),
+                ],
+                child: Chip(label: Text('سرعت ${player.speed}×')),
+              ),
+              TextButton.icon(
+                onPressed: downloading
+                    ? null
+                    : () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        if (cached) {
+                          await CacheManager.instance.deleteSong(song.id);
+                          if (!mounted) return;
+                          setState(() {});
+                          messenger.showSnackBar(const SnackBar(
+                              content: Text('از حافظه پنهان حذف شد.')));
+                        } else {
+                          setState(() => _busy = true);
+                          final ok = await CacheManager.instance
+                              .download(song, catalog.baseUrl);
+                          if (!mounted) return;
+                          setState(() => _busy = false);
+                          messenger.showSnackBar(SnackBar(
+                              content: Text(ok
+                                  ? 'دانلود کامل شد.'
+                                  : 'دانلود ناموفق بود.')));
+                        }
+                      },
+                icon: Icon(cached
+                    ? Icons.offline_pin
+                    : Icons.download_for_offline_outlined),
+                label: Text(downloading
+                    ? 'در حال دانلود…'
+                    : cached
+                        ? 'حذف دانلود'
+                        : 'دانلود آفلاین'),
+              ),
+            ],
           ),
-        ),
-        IconButton(
-          iconSize: 40,
-          icon: const Icon(Icons.skip_next_rounded),
-          onPressed: () => player.next(),
-        ),
-        IconButton(
-          tooltip: 'تکرار',
-          iconSize: 28,
-          icon: Icon(_repeatIcon(),
-              color: player.repeatMode != PlayerRepeatMode.none
-                  ? Theme.of(context).colorScheme.primary
-                  : null),
-          onPressed: () => player.cycleRepeat(),
-        ),
-      ],
-    );
-  }
-}
-
-class _SpeedRow extends StatelessWidget {
-  final PlayerProvider player;
-  const _SpeedRow({required this.player});
-
-  static const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      alignment: WrapAlignment.center,
-      children: [
-        const Text('سرعت:', style: TextStyle(fontWeight: FontWeight.w600)),
-        for (final s in speeds)
-          ChoiceChip(
-            label: Text('${s}x'),
-            selected: (player.speed - s).abs() < 0.01,
-            onSelected: (_) => player.setSpeed(s),
-          ),
-      ],
+          const SizedBox(height: 16),
+        ],
+      ),
     );
   }
 }

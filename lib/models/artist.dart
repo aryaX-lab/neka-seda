@@ -12,11 +12,12 @@ class Artist {
   });
 
   factory Artist.fromJson(Map<String, dynamic> json) {
+    final id = (json['id'] as String?) ?? '';
     return Artist(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      photo: json['photo'] as String,
-      archiveUrl: json['archiveUrl'] as String,
+      id: id,
+      name: (json['name'] as String?) ?? 'ناشناس',
+      photo: (json['photo'] as String?) ?? '',
+      archiveUrl: (json['archiveUrl'] as String?) ?? 'artists/$id.json',
     );
   }
 

@@ -1,3 +1,4 @@
+import '../utils/convert.dart';
 import 'song.dart';
 
 class ArtistArchive {
@@ -13,15 +14,15 @@ class ArtistArchive {
 
   factory ArtistArchive.fromJson(Map<String, dynamic> json) {
     return ArtistArchive(
-      version: json['version'] as int,
-      updatedAt: json['updatedAt'] as String,
-      songs: (json['songs'] as List).map((e) => Song.fromJson(e)).toList(),
+      version: (json['version'] as num?)?.toInt() ?? 1,
+      updatedAt: (json['updatedAt'] as String?) ?? '',
+      songs: asMapList(json['songs']).map(Song.fromJson).toList(),
     );
   }
 
   Map<String, dynamic> toJson() => {
         'version': version,
         'updatedAt': updatedAt,
-        'songs': songs.map((e) => e.toJson()).toList(),
+        'songs': songs.map((s) => s.toJson()).toList(),
       };
 }

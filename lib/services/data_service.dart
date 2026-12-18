@@ -1,63 +1,77 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive/hive.dart';
 import '../models/artist.dart';
 import '../models/artist_archive.dart';
 import '../utils/constants.dart';
+import '../utils/convert.dart';
 import 'hive_init.dart';
 
 class DataService {
-  final Dio _dio = Dio();
-  final _indexBox = Hive.box(HiveInit.indexBox);
-  final _archivesBox = Hive.box(HiveInit.archivesBox);
+  final Dio _dio = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 30),
+  ));
 
-  String get baseUrl => Hive.box(HiveInit.settingsBox).get('baseUrl', defaultValue: AppConstants.defaultBaseUrl);
+  Box get _settings => Hive.box(HiveInit.settingsBox);
+  Box get _index => Hive.box(HiveInit.indexBox);
+  Box get _archives => Hive.box(HiveInit.archivesBox);
+
+  String get baseUrl {
+    final v = _settings.get('baseUrl');
+    if (v is String && v.trim().isNotEmpty) {
+      return v.trim().replaceAll(RegExp(r'/+$'), '');
+    }
+    return AppConstants.defaultBaseUrl;
+  }
+
+  dynamic _decode(dynamic raw) {
+    if (raw is String) return jsonDecode(raw);
+    return raw;
+  }
 
   Future<List<Artist>> fetchArtists({bool forceRefresh = false}) async {
     try {
-      final response = await _dio.get('$baseUrl/index.json');
-      final data = response.data;
-      final newVersion = data['version'] as int;
-      final cachedVersion = _indexBox.get('version', defaultValue: 0);
-
-      if (!forceRefresh && newVersion <= cachedVersion && _indexBox.containsKey('artists')) {
-        final cachedList = _indexBox.get('artists') as List;
-        return cachedList.map((e) => Artist.fromJson(e)).toList();
+      final res = await _dio.get('$baseUrl/index.json');
+      final data = asMap(_decode(res.data));
+      final version = (data['version'] as num?)?.toInt() ?? 1;
+      final cachedVersion = (_index.get('version') as num?)?.toInt() ?? 0;
+      final cachedRaw = _index.get('artists');
+      if (!forceRefresh && cachedRaw != null && version <= cachedVersion) {
+        return asMapList(cachedRaw).map(Artist.fromJson).toList();
       }
-
-      final artists = (data['artists'] as List).map((e) => Artist.fromJson(e)).toList();
-      _indexBox.put('version', newVersion);
-      _indexBox.put('artists', artists.map((e) => e.toJson()).toList());
+      final artists = asMapList(data['artists']).map(Artist.fromJson).toList();
+      await _index.put('version', version);
+      await _index.put('artists', artists.map((a) => a.toJson()).toList());
       return artists;
-    } catch (e) {
-      if (_indexBox.containsKey('artists')) {
-        final cachedList = _indexBox.get('artists') as List;
-        return cachedList.map((e) => Artist.fromJson(e)).toList();
+    } catch (_) {
+      final cachedRaw = _index.get('artists');
+      if (cachedRaw != null) {
+        return asMapList(cachedRaw).map(Artist.fromJson).toList();
       }
       rethrow;
     }
   }
 
-  Future<ArtistArchive> fetchArchive(String artistId, {bool forceRefresh = false}) async {
+  Future<ArtistArchive> fetchArchive(Artist artist, {bool forceRefresh = false}) async {
+    final key = artist.id;
     try {
-      final response = await _dio.get('$baseUrl/artists/$artistId.json');
-      final data = response.data;
-      final newVersion = data['version'] as int;
-      final cacheKey = 'archive_$artistId';
-      final cachedVersion = _archivesBox.get('${cacheKey}_version', defaultValue: 0);
-
-      if (!forceRefresh && newVersion <= cachedVersion && _archivesBox.containsKey(cacheKey)) {
-        return ArtistArchive.fromJson(_archivesBox.get(cacheKey));
+      final res = await _dio.get('$baseUrl/${artist.archiveUrl}');
+      final data = asMap(_decode(res.data));
+      final version = (data['version'] as num?)?.toInt() ?? 1;
+      final cachedVersion = (_archives.get('${key}_version') as num?)?.toInt() ?? 0;
+      final cachedRaw = _archives.get(key);
+      if (!forceRefresh && cachedRaw != null && version <= cachedVersion) {
+        return ArtistArchive.fromJson(asMap(cachedRaw));
       }
-
       final archive = ArtistArchive.fromJson(data);
-      _archivesBox.put('${cacheKey}_version', newVersion);
-      _archivesBox.put(cacheKey, archive.toJson());
+      await _archives.put('${key}_version', version);
+      await _archives.put(key, archive.toJson());
       return archive;
-    } catch (e) {
-      final cacheKey = 'archive_$artistId';
-      if (_archivesBox.containsKey(cacheKey)) {
-        return ArtistArchive.fromJson(_archivesBox.get(cacheKey));
+    } catch (_) {
+      final cachedRaw = _archives.get(key);
+      if (cachedRaw != null) {
+        return ArtistArchive.fromJson(asMap(cachedRaw));
       }
       rethrow;
     }

@@ -1,8 +1,10 @@
 class Formatters {
   static String duration(int ms) {
-    final seconds = (ms / 1000).round();
-    final minutes = (seconds / 60).floor();
-    final remainingSeconds = seconds % 60;
-    return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
+    final total = ms ~/ 1000;
+    final m = total ~/ 60;
+    final s = total % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
   }
+
+  static String dur(Duration d) => duration(d.inMilliseconds);
 }

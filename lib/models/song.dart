@@ -21,13 +21,13 @@ class Song {
 
   factory Song.fromJson(Map<String, dynamic> json) {
     return Song(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      artist: json['artist'] as String,
-      genre: json['genre'] as String,
-      audio: json['audio'] as String,
-      cover: json['cover'] as String,
-      durationMs: json['durationMs'] as int,
+      id: (json['id'] as String?) ?? '',
+      title: (json['title'] as String?) ?? 'بدون عنوان',
+      artist: (json['artist'] as String?) ?? 'ناشناس',
+      genre: (json['genre'] as String?) ?? '',
+      audio: (json['audio'] as String?) ?? '',
+      cover: (json['cover'] as String?) ?? '',
+      durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
     );
   }
 

@@ -1,80 +1,87 @@
-import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
+import 'dart:async';
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import '../models/song.dart';
 import '../services/audio_handler.dart';
-import '../services/library_provider.dart';
+import 'library_provider.dart';
 
 class PlayerProvider extends ChangeNotifier {
   NekaSedaAudioHandler? _handler;
-  List<Song> _playlist = [];
   LibraryProvider? _library;
+  String? _error;
 
-  NekaSedaAudioHandler? get handler => _handler;
-  List<Song> get playlist => _playlist;
-  
-  bool get isPlaying => _handler?.playbackState.value?.playing ?? false;
-  Duration get position => _handler?.playbackState.value?.updatePosition ?? Duration.zero;
-  Duration get duration {
-    final mediaItem = _handler?.mediaItem.value;
-    return mediaItem?.duration ?? Duration.zero;
+  bool get ready => _handler != null;
+  NekaSedaAudioHandler get handler => _handler!;
+
+  void attach(NekaSedaAudioHandler h, LibraryProvider lib) {
+    if (_handler != null) return;
+    _handler = h;
+    _library = lib;
+    h.playbackState.listen((_) => notifyListeners());
+    h.mediaItem.listen((_) => notifyListeners());
   }
-  Song? get currentSong {
-    final idx = _handler?.playbackState.value?.queueIndex ?? 0;
-    if (idx >= 0 && idx < _playlist.length) return _playlist[idx];
-    return null;
+
+  bool get isPlaying => _handler?.playbackState.value.playing ?? false;
+
+  bool get isBuffering {
+    final s = _handler?.playbackState.value.processingState;
+    return s == AudioProcessingState.buffering ||
+        s == AudioProcessingState.loading;
   }
-  bool get shuffle => _handler?.player.shuffleModeEnabled ?? false;
-  LoopMode get repeatMode => _handler?.player.loopMode ?? LoopMode.off;
+
+  Duration get position => _handler?.player.position ?? Duration.zero;
+
+  Duration get duration =>
+      _handler?.player.duration ??
+      _handler?.mediaItem.value?.duration ??
+      Duration.zero;
+
+  Song? get currentSong => _handler?.currentSong;
+  bool get shuffle => _handler?.shuffleEnabled ?? false;
+  AppRepeatMode get repeatMode => _handler?.repeatMode ?? AppRepeatMode.off;
   double get speed => _handler?.player.speed ?? 1.0;
 
-  Future<void> init(NekaSedaAudioHandler handler, LibraryProvider lib, String baseUrl) async {
-    _handler = handler;
-    _library = lib;
-    _handler?.setBaseUrl(baseUrl);
-    _handler?.playbackState.listen((_) => notifyListeners());
-    _handler?.mediaItem.listen((_) => notifyListeners());
+  bool isUnavailable(String id) =>
+      _handler?.unavailable.contains(id) ?? false;
+
+  String? takeError() {
+    final e = _error;
+    _error = null;
+    return e;
   }
 
-  Future<void> playList(List<Song> songs, int initialIndex, String baseUrl) async {
-    _playlist = songs;
-    await _handler?.loadPlaylist(songs, initialIndex, baseUrl);
-    if (_library != null && songs.isNotEmpty) {
-      _library!.addToHistory(songs[initialIndex].id);
+  Future<void> playSongs(List<Song> songs, int index, String baseUrl) async {
+    if (_handler == null || songs.isEmpty) return;
+    final ok = await _handler!.playSongs(songs, index, baseUrl);
+    if (ok) {
+      _library?.addHistory(songs[index.clamp(0, songs.length - 1)]);
+      _error = null;
+    } else {
+      _error = 'این آهنگ موقتاً در دسترس نیست.';
     }
     notifyListeners();
   }
 
   Future<void> playPause() async {
+    if (_handler == null) return;
     if (isPlaying) {
-      await _handler?.pause();
+      await _handler!.pause();
     } else {
-      await _handler?.play();
+      unawaited(_handler!.play());
     }
   }
 
-  Future<void> next() async {
-    await _handler?.skipToNext();
-  }
-  
-  Future<void> previous() async {
-    await _handler?.skipToPrevious();
-  }
-  
-  Future<void> seek(Duration pos) async {
-    await _handler?.seek(pos);
-  }
+  Future<void> next() async => _handler?.skipToNext();
+  Future<void> previous() async => _handler?.skipToPrevious();
+  Future<void> seek(Duration p) async => _handler?.seek(p);
 
   Future<void> toggleShuffle() async {
-    await _handler?.setShuffle(!shuffle);
+    await _handler?.toggleShuffle();
     notifyListeners();
   }
 
   Future<void> cycleRepeat() async {
-    LoopMode next;
-    if (repeatMode == LoopMode.off) next = LoopMode.all;
-    else if (repeatMode == LoopMode.all) next = LoopMode.one;
-    else next = LoopMode.off;
-    await _handler?.setLoopMode(next);
+    await _handler?.cycleRepeat();
     notifyListeners();
   }
 
