@@ -337,50 +337,65 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('درباره نکا صدا')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
-        Center(
-          child: Column(children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: Image.asset('assets/icon.png', width: 110, height: 110),
-            ),
-            const SizedBox(height: 14),
-            const Text('نکا صدا', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 4),
-            Text('نسخه 1.2.0', style: TextStyle(color: s.onSurfaceVariant)),
-          ]),
+  Center(
+    child: Column(children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Image.asset('assets/icon.png', width: 110, height: 110),
+      ),
+      const SizedBox(height: 14),
+      Text(
+        'نکا صدا',
+        style: TextStyle(
+          fontSize: 32,
+          fontWeight: FontWeight.w900,
+          color: AppTheme.gold,
+          fontFamily: 'Lalezar',
         ),
-        const SizedBox(height: 24),
-        _card(context, 'سازنده', 'Melika', Icons.person_rounded),
-        _card(context, 'سازگاری', 'از اندروید ۵ (API 21) تا اندروید ۱۶ (API 36)', Icons.android_rounded),
-        _card(
-          context,
-          'معماری',
-          'بدون سرور مرکزی؛ فهرست از فضای ابری، داده‌های کاربر فقط روی دستگاه',
-          Icons.cloud_off_rounded,
-        ),
-        const SizedBox(height: 16),
-        const Text('امکانات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        _f('پخش پس‌زمینه، لاک‌اسکرین و Android Auto', Icons.notifications_active_rounded),
-        _f('ویجت خانه و کاشی تنظیمات سریع', Icons.widgets_rounded),
-        _f('صف واقعی با گذار بدون برش', Icons.queue_music_rounded),
-        _f('دانلود آفلاین + مدیر دانلود', Icons.download_for_offline_rounded),
-        _f('تایمر خواب با شمارش معکوس و فید', Icons.bedtime_rounded),
-        _f('آمار شخصی و مرکز اعلان‌ها', Icons.insights_rounded),
-        _f('Material You + ویژوالایزر زنده', Icons.palette_rounded),
-        const SizedBox(height: 16),
-        Center(
-          child: Text(
-            'ساخته‌شده با Flutter و عشق به موسیقی مازنی',
-            style: TextStyle(color: s.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ]),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'نسخه 1.3.1',
+        style: TextStyle(color: s.onSurfaceVariant, fontSize: 14),
+      ),
+    ]),
+  ),
+  const SizedBox(height: 24),
+  _card(context, 'سازنده', 'Melika', Icons.person_rounded),
+  _card(context, 'سازگاری', 'اندروید ۵ تا ۱۶ (API 21-36)', Icons.android_rounded),
+  _card(context, 'معماری', 'بدون سرور مرکزی - داده‌ها فقط روی دستگاه', Icons.cloud_off_rounded),
+  const SizedBox(height: 20),
+  const Text('تغییرات نسخه 1.3.1', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+  const SizedBox(height: 8),
+  _changelog('بوت بدون ANR - اجرای فوری اپ'),
+  _changelog('پالت رنگی واحد بر اساس لوگو'),
+  _changelog('آیکون‌های مدرن Material Symbols'),
+  _changelog('اسپلش انیمیشنی سریع'),
+  _changelog('درخواست اجازه نوتیفیکیشن'),
+  _changelog('حالت رانندگی هماهنگ با برند'),
+  const SizedBox(height: 16),
+  Center(
+    child: Text(
+      'ساخته‌شده با ❤️ برای موسیقی مازنی',
+      style: TextStyle(color: s.onSurfaceVariant),
+      textAlign: TextAlign.center,
+       ),
+      ),
+     ]),
     );
   }
-
-  Widget _f(String t, IconData i) => ListTile(leading: Icon(i, color: AppTheme.gold), title: Text(t));
+  
+  Widget _changelog(String text) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Icon(Icons.check_circle, color: AppTheme.gold, size: 18),
+      const SizedBox(width: 8),
+      Expanded(child: Text(text)),
+    ],
+  ),
+);
 
   Widget _card(BuildContext context, String title, String body, IconData icon) {
     final s = Theme.of(context).colorScheme;

@@ -341,6 +341,8 @@ class QueueScreen extends StatelessWidget {
           ? const Center(child: Text('صف خالی است.'))
           : ReorderableListView.builder(
               itemCount: q.length,
+              // ignore: deprecated_member_use
+
               onReorder: (oldIndex, newIndex) => player.reorder(oldIndex, newIndex),
               itemBuilder: (c, i) {
                 final s = q[i];

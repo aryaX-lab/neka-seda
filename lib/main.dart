@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'providers/core.dart';
 import 'screens/library_screens.dart';
@@ -16,8 +17,7 @@ import 'services/core.dart';
 import 'services/hive_init.dart';
 import 'theme/app_theme.dart';
 
-final Completer<NekaSedaAudioHandler> bootCompleter =
-    Completer<NekaSedaAudioHandler>();
+final Completer<NekaSedaAudioHandler> bootCompleter = Completer<NekaSedaAudioHandler>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,17 +35,25 @@ Future<void> main() async {
   await CacheManager.instance.init();
 
   try {
+    await Permission.notification.request();
+  } catch (_) {}
+
+  try {
     final session = await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration.music());
   } catch (_) {}
 
-  // 1) اسپلش را فوری نشان بده (هرگز ANR نمی‌دهد)
   runApp(const NekaBootstrap());
 
-  // 2) سرویس صدا را با timeout در پس‌زمینه بساز
-  NekaSedaAudioHandler handler;
+  final initFuture = _initAudio();
+  await Future<void>.delayed(const Duration(seconds: 10)); // اسپلش ۱۰ ثانیه
+  final handler = await initFuture;
+  if (!bootCompleter.isCompleted) bootCompleter.complete(handler);
+}
+
+Future<NekaSedaAudioHandler> _initAudio() async {
   try {
-    handler = await AudioService.init(
+    return await AudioService.init(
       builder: () => NekaSedaAudioHandler(),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.melika.nekaseda.audio',
@@ -53,16 +61,14 @@ Future<void> main() async {
         androidNotificationOngoing: false,
         androidStopForegroundOnPause: true,
       ),
-    ).timeout(const Duration(seconds: 10));
+    ).timeout(const Duration(seconds: 9));
   } catch (_) {
-    handler = NekaSedaAudioHandler();
+    return NekaSedaAudioHandler();
   }
-  if (!bootCompleter.isCompleted) bootCompleter.complete(handler);
 }
 
 class NekaBootstrap extends StatelessWidget {
   const NekaBootstrap({super.key});
-
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<NekaSedaAudioHandler>(
@@ -86,25 +92,15 @@ class NekaSedaApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => LibraryProvider()),
         ChangeNotifierProvider(create: (_) => CatalogProvider()),
-        ChangeNotifierProvider(
-          create: (ctx) =>
-              PlayerProvider()..attach(handler, ctx.read<LibraryProvider>()),
-        ),
+        ChangeNotifierProvider(create: (ctx) => PlayerProvider()..attach(handler, ctx.read<LibraryProvider>())),
       ],
       child: Consumer<SettingsProvider>(builder: (context, st, _) {
         return DynamicColorBuilder(builder: (lightDyn, darkDyn) {
-          final useDyn = st.dynamicColor;
-          final light = useDyn && lightDyn != null
-              ? lightDyn.harmonized()
-              : AppTheme.fallback(Brightness.light);
-          final dark = useDyn && darkDyn != null
-              ? darkDyn.harmonized()
-              : AppTheme.fallback(Brightness.dark);
           return MaterialApp(
             title: 'نکا صدا',
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.build(light),
-            darkTheme: AppTheme.build(dark, amoled: st.isAmoled),
+            theme: AppTheme.build(AppTheme.fallback(Brightness.light)),
+            darkTheme: AppTheme.build(AppTheme.fallback(Brightness.dark), amoled: st.isAmoled),
             themeMode: st.themeModeName == 'light'
                 ? ThemeMode.light
                 : st.themeModeName == 'system'
@@ -121,12 +117,8 @@ class NekaSedaApp extends StatelessWidget {
             routes: {
               '/': (_) => const HomeScreen(),
               '/artists': (_) => const ArtistsScreen(),
-              '/artist_details': (ctx) => ArtistDetailsScreen(
-                  artistId:
-                      (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
-              '/genre': (ctx) => GenreScreen(
-                  genreKey:
-                      (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
+              '/artist_details': (ctx) => ArtistDetailsScreen(artistId: (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
+              '/genre': (ctx) => GenreScreen(genreKey: (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
               '/library': (_) => const LibraryScreen(),
               '/search': (_) => const SearchScreen(),
               '/now_playing': (_) => const NowPlayingScreen(),
@@ -137,9 +129,7 @@ class NekaSedaApp extends StatelessWidget {
               '/settings': (_) => const SettingsScreen(),
               '/driving': (_) => const DrivingModeScreen(),
               '/about': (_) => const AboutScreen(),
-              '/playlist': (ctx) => PlaylistSongsScreen(
-                  playlistId:
-                      (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
+              '/playlist': (ctx) => PlaylistSongsScreen(playlistId: (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
             },
           );
         });
