@@ -6,3 +6,5 @@
 -dontwarn com.google.android.play.core.**
 -dontwarn io.flutter.**
 -dontwarn com.ryanheise.**
+-keepattributes *Annotation*
+-keep class androidx.** { *; }
