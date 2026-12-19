@@ -24,40 +24,29 @@ class DrivingModeScreen extends StatelessWidget {
               IconButton(iconSize: 32, color: Colors.white, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
             ]),
             const SizedBox(height: 20),
-            Expanded(
-              child: Center(
-                child: Text(
-                  player.currentSong?.title ?? 'آهنگی پخش نمی‌شود',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
-                  maxLines: 2, overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _Big(icon: Icons.skip_previous_rounded, onTap: player.previous),
-                _Big(icon: player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, onTap: player.playPause, primary: true),
-                _Big(icon: Icons.skip_next_rounded, onTap: player.next),
-              ]),
-            ),
+            Expanded(child: Center(child: Text(
+              player.currentSong?.title ?? 'آهنگی پخش نمی‌شود',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+              maxLines: 2, overflow: TextOverflow.ellipsis,
+            ))),
+            Directionality(textDirection: TextDirection.ltr, child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              _Big(icon: Icons.skip_previous_rounded, onTap: player.previous),
+              _Big(icon: player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, onTap: player.playPause, primary: true),
+              _Big(icon: Icons.skip_next_rounded, onTap: player.next),
+            ])),
             const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity, height: 80,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: AppTheme.teal, textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                onPressed: () {
-                  if (jaddei.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('آهنگ جاده‌ای موجود نیست.')));
-                    return;
-                  }
-                  player.playSongs(jaddei, 0, catalog.baseUrl);
-                },
-                icon: const Icon(Icons.route),
-                label: const Text('پخش پلی‌لیست جاده‌ای'),
-              ),
-            ),
+            SizedBox(width: double.infinity, height: 80, child: FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.teal, textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              onPressed: () {
+                if (jaddei.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('آهنگ جاده‌ای موجود نیست.')));
+                  return;
+                }
+                player.playSongs(jaddei, 0, catalog.baseUrl);
+              },
+              icon: const Icon(Icons.route), label: const Text('پخش پلی‌لیست جاده‌ای'),
+            )),
             const SizedBox(height: 12),
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               _Toggle(label: 'تصادفی', active: player.shuffle, onTap: player.toggleShuffle),
@@ -75,13 +64,10 @@ class _Big extends StatelessWidget {
   const _Big({required this.icon, required this.onTap, this.primary = false});
   @override
   Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(60),
-        onTap: onTap,
-        child: Container(
-          width: primary ? 110 : 90, height: primary ? 110 : 90,
+        borderRadius: BorderRadius.circular(60), onTap: onTap,
+        child: Container(width: primary ? 110 : 90, height: primary ? 110 : 90,
           decoration: BoxDecoration(shape: BoxShape.circle, color: primary ? AppTheme.gold : Colors.white12),
-          child: Icon(icon, size: primary ? 56 : 44, color: primary ? AppTheme.bg : Colors.white),
-        ),
+          child: Icon(icon, size: primary ? 56 : 44, color: primary ? AppTheme.bg : Colors.white)),
       );
 }
 
