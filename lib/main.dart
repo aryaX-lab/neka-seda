@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'providers/core.dart';
 import 'screens/library_screens.dart';
 import 'screens/player_screens.dart';
+import 'screens/stats_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/utility_screens.dart';
 import 'services/core.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   await Hive.openBox('stats');
   await Hive.openBox('notif');
   await Hive.openBox('search_hist');
+  await Hive.openBox('stats_daily');
   await CacheManager.instance.init();
 
   try {
@@ -124,7 +126,7 @@ class NekaSedaApp extends StatelessWidget {
               '/now_playing': (_) => const NowPlayingScreen(),
               '/queue': (_) => const QueueScreen(),
               '/downloads': (_) => const DownloadsScreen(),
-              '/stats': (_) => const StatsScreen(),
+              '/stats': (_) => const StatsProScreen(),
               '/notifications': (_) => const NotificationsScreen(),
               '/settings': (_) => const SettingsScreen(),
               '/driving': (_) => const DrivingModeScreen(),

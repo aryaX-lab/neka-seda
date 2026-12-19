@@ -21,15 +21,79 @@ class PlaybackStore {
 
 class StatsService {
   static Box get _b => Hive.box('stats');
-  static void recordPlay(String id, String title, String artist) {
-    final m = asMap(_b.get(id)); m['plays'] = ((m['plays'] as num?)?.toInt() ?? 0) + 1; m['title'] = title; m['artist'] = artist; _b.put(id, m);
+  static Box get _d => Hive.box('stats_daily');
+
+  static String _dayKey([DateTime? t]) {
+    final d = t ?? DateTime.now();
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   }
-  static void addMs(String id, int ms) { final m = asMap(_b.get(id)); m['ms'] = ((m['ms'] as num?)?.toInt() ?? 0) + ms; _b.put(id, m); }
-  static int totalMs() { var t = 0; for (final k in _b.keys) { t += (asMap(_b.get(k))['ms'] as num?)?.toInt() ?? 0; } return t; }
+
+  static void recordPlay(String id, String title, String artist) {
+    final m = asMap(_b.get(id));
+    m['plays'] = ((m['plays'] as num?)?.toInt() ?? 0) + 1;
+    m['title'] = title; m['artist'] = artist;
+    _b.put(id, m);
+    final k = _dayKey();
+    final dm = asMap(_d.get(k));
+    dm['plays'] = ((dm['plays'] as num?)?.toInt() ?? 0) + 1;
+    _d.put(k, dm);
+  }
+
+  static void addMs(String id, int ms) {
+    final m = asMap(_b.get(id));
+    m['ms'] = ((m['ms'] as num?)?.toInt() ?? 0) + ms;
+    _b.put(id, m);
+    final k = _dayKey();
+    final dm = asMap(_d.get(k));
+    dm['ms'] = ((dm['ms'] as num?)?.toInt() ?? 0) + ms;
+    _d.put(k, dm);
+  }
+
+  static int totalMs() {
+    var t = 0;
+    for (final k in _b.keys) { t += (asMap(_b.get(k))['ms'] as num?)?.toInt() ?? 0; }
+    return t;
+  }
+
   static List<Map<String, dynamic>> top({int by = 0}) {
     final l = <Map<String, dynamic>>[];
     for (final k in _b.keys) { final m = asMap(_b.get(k)); m['id'] = k; l.add(m); }
-    l.sort((a, b) => by == 0 ? ((b['plays'] as num?)?.toInt() ?? 0).compareTo((a['plays'] as num?)?.toInt() ?? 0) : ((b['ms'] as num?)?.toInt() ?? 0).compareTo((a['ms'] as num?)?.toInt() ?? 0));
+    l.sort((a, b) => by == 0
+        ? ((b['plays'] as num?)?.toInt() ?? 0).compareTo((a['plays'] as num?)?.toInt() ?? 0)
+        : ((b['ms'] as num?)?.toInt() ?? 0).compareTo((a['ms'] as num?)?.toInt() ?? 0));
+    return l;
+  }
+
+  static int todayMs() => (asMap(_d.get(_dayKey()))['ms'] as num?)?.toInt() ?? 0;
+  static int todayPlays() => (asMap(_d.get(_dayKey()))['plays'] as num?)?.toInt() ?? 0;
+
+  static List<MapEntry<String, int>> lastDays(int n) {
+    final out = <MapEntry<String, int>>[];
+    for (var i = n - 1; i >= 0; i--) {
+      final d = DateTime.now().subtract(Duration(days: i));
+      final k = _dayKey(d);
+      out.add(MapEntry(k, (asMap(_d.get(k))['ms'] as num?)?.toInt() ?? 0));
+    }
+    return out;
+  }
+
+  static int streak() {
+    var s = 0;
+    var d = DateTime.now();
+    while (true) {
+      final m = asMap(_d.get(_dayKey(d)));
+      final active = ((m['ms'] as num?)?.toInt() ?? 0) > 0 || ((m['plays'] as num?)?.toInt() ?? 0) > 0;
+      if (!active) break;
+      s++;
+      d = d.subtract(const Duration(days: 1));
+    }
+    return s;
+  }
+
+  static List<Map<String, dynamic>> days() {
+    final l = <Map<String, dynamic>>[];
+    for (final k in _d.keys) { final m = asMap(_d.get(k)); m['day'] = k; l.add(m); }
+    l.sort((a, b) => (b['day'] as String).compareTo(a['day'] as String));
     return l;
   }
 }
