@@ -320,7 +320,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ListTile(
           leading: const Icon(Icons.info_rounded),
           title: const Text('درباره نکا صدا'),
-          subtitle: const Text('سازنده: Melika \u2022 نسخه 1.3.3'),
+          subtitle: const Text('سازنده: Melika \u2022 نسخه 1.4.0'),
           onTap: () => Navigator.pushNamed(context, '/about'),
         ),
       ]),
@@ -355,7 +355,7 @@ class AboutScreen extends StatelessWidget {
       ),
       const SizedBox(height: 4),
       Text(
-        'نسخه 1.3.3',
+        'نسخه 1.4.0',
         style: TextStyle(color: s.onSurfaceVariant, fontSize: 14),
       ),
     ]),
@@ -365,7 +365,7 @@ class AboutScreen extends StatelessWidget {
   _card(context, 'سازگاری', 'اندروید ۵ تا ۱۶ (API 21-36)', Icons.android_rounded),
   _card(context, 'معماری', 'بدون سرور مرکزی - داده‌ها فقط روی دستگاه', Icons.cloud_off_rounded),
   const SizedBox(height: 20),
-  const Text('تغییرات نسخه 1.3.3', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+  const Text('تغییرات نسخه 1.4.0', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
   const SizedBox(height: 8),
   _changelog('بوت بدون ANR - اجرای فوری اپ'),
   _changelog('پالت رنگی واحد بر اساس لوگو'),

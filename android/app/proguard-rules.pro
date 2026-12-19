@@ -2,3 +2,5 @@
 -keep class com.ryanheise.audioservice.** { *; }
 -keep class androidx.media.** { *; }
 -dontwarn com.ryanheise.**
+-keep class * implements io.flutter.embedding.engine.plugins.FlutterPlugin { *; }
+-keep class io.flutter.** { *; }

@@ -1,7 +1,7 @@
 name: neka_seda
 description: "نکا صدا - پخش‌کننده موسیقی مازنی"
 publish_to: 'none'
-version: 1.3.2+6
+version: 1.4.0+7
 
 environment:
   sdk: '>=3.6.0 <4.0.0'
