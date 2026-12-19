@@ -1,65 +1,83 @@
+// lib/theme/app_theme.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   static const teal = Color(0xFF0E6B5C);
+  static const tealDeep = Color(0xFF06322B);
   static const tealDark = Color(0xFF083D34);
   static const gold = Color(0xFFE8B34B);
-  static const goldLight = Color(0xFFF5D98C);
+  static const goldLight = Color(0xFFF7DFA5);
   static const cream = Color(0xFFF5E6C8);
-  static const bg = Color(0xFF0B0F0E);
-  static const card = Color(0xFF141A18);
+  static const ember = Color(0xFFD96C4F);
+  static const moss = Color(0xFF7FB069);
+  static const orchid = Color(0xFFB57EDC);
+  static const lagoon = Color(0xFF2E9E8F);
   static const electric = Color(0xFF2E7CF6);
+  static const success = Color(0xFF3FBF7F);
+  static const warning = Color(0xFFF2A93B);
+  static const danger = Color(0xFFE5484D);
+  static const info = Color(0xFF3AA6DD);
+  static const bg = Color(0xFF07100E);
+  static const surface = Color(0xFF0F1A17);
+  static const card = Color(0xFF14211D);
+  static const scrim = Color(0xCC040A09);
+
+  static const chart = [gold, lagoon, ember, moss, orchid, electric, info, warning];
 
   static ThemeData build(ColorScheme scheme, {bool amoled = false}) {
-    final b = scheme.brightness;
-    final dark = b == Brightness.dark;
-    final onSurface = dark ? Colors.white : const Color(0xFF1A1A1A);
-    final base = ColorScheme.fromSeed(seedColor: teal, brightness: b);
+    final dark = scheme.brightness == Brightness.dark;
+    final onSurface = dark ? const Color(0xFFF2F7F5) : const Color(0xFF10201C);
+    final muted = dark ? const Color(0xFFAFC2BB) : const Color(0xFF4C5C57);
+    final cs = ColorScheme.fromSeed(seedColor: teal, brightness: scheme.brightness).copyWith(
+      primary: teal,
+      onPrimary: Colors.white,
+      primaryContainer: tealDark,
+      onPrimaryContainer: goldLight,
+      secondary: gold,
+      onSecondary: const Color(0xFF1A1206),
+      secondaryContainer: goldLight,
+      onSecondaryContainer: const Color(0xFF1A1206),
+      tertiary: lagoon,
+      error: danger,
+      surface: amoled ? Colors.black : (dark ? surface : const Color(0xFFF7F4EC)),
+      onSurface: onSurface,
+      onSurfaceVariant: muted,
+      surfaceContainerHighest: amoled ? const Color(0xFF101010) : (dark ? card : Colors.white),
+      outlineVariant: dark ? const Color(0xFF24352F) : const Color(0xFFDDD6C6),
+    );
 
-    final text = GoogleFonts.vazirmatnTextTheme().copyWith(
-      displaySmall: GoogleFonts.lalezar(fontSize: 40, height: 1.1),
-      headlineMedium: GoogleFonts.lalezar(fontSize: 30),
-      titleLarge: GoogleFonts.vazirmatn(fontSize: 22, fontWeight: FontWeight.w800),
-      titleMedium: GoogleFonts.vazirmatn(fontSize: 18, fontWeight: FontWeight.w700),
-      bodyLarge: GoogleFonts.vazirmatn(fontSize: 16),
-      bodyMedium: GoogleFonts.vazirmatn(fontSize: 14),
-    ).apply(bodyColor: onSurface, displayColor: onSurface);
+    final base = ThemeData(useMaterial3: true, colorScheme: cs);
+    final tt = base.textTheme.copyWith(
+      displaySmall: GoogleFonts.lalezar(fontSize: 42, height: 1.12, color: onSurface),
+      headlineMedium: GoogleFonts.lalezar(fontSize: 30, color: onSurface),
+      headlineSmall: GoogleFonts.lalezar(fontSize: 24, color: onSurface),
+      titleLarge: GoogleFonts.vazirmatn(fontSize: 21, fontWeight: FontWeight.w800, color: onSurface),
+      titleMedium: GoogleFonts.vazirmatn(fontSize: 17, fontWeight: FontWeight.w700, color: onSurface),
+      bodyLarge: GoogleFonts.vazirmatn(fontSize: 15.5, color: onSurface),
+      bodyMedium: GoogleFonts.vazirmatn(fontSize: 14, color: onSurface),
+      bodySmall: GoogleFonts.vazirmatn(fontSize: 12.5, color: muted),
+      labelLarge: GoogleFonts.vazirmatn(fontSize: 14, fontWeight: FontWeight.w700, color: onSurface),
+    );
 
-    return ThemeData(
-      useMaterial3: true,
-      brightness: b,
-      colorScheme: base.copyWith(
-        primary: teal,
-        onPrimary: Colors.white,
-        primaryContainer: tealDark,
-        onPrimaryContainer: Colors.white,
-        secondary: gold,
-        onSecondary: Colors.black,
-        secondaryContainer: goldLight,
-        onSecondaryContainer: Colors.black,
-        tertiary: cream,
-        surface: amoled ? Colors.black : (dark ? bg : const Color(0xFFFAF7F0)),
-        onSurface: onSurface,
-        surfaceContainerHighest: amoled ? const Color(0xFF151515) : (dark ? card : Colors.white),
-        onSurfaceVariant: dark ? const Color(0xFFCFD8D3) : const Color(0xFF4A4A4A),
-      ),
-      textTheme: text,
-      scaffoldBackgroundColor: amoled ? Colors.black : (dark ? bg : const Color(0xFFFAF7F0)),
+    return base.copyWith(
+      textTheme: tt,
+      scaffoldBackgroundColor: amoled ? Colors.black : (dark ? bg : const Color(0xFFF7F4EC)),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: gold),
-        titleTextStyle: text.titleLarge?.copyWith(color: onSurface),
+        iconTheme: const IconThemeData(color: gold),
+        actionsIconTheme: const IconThemeData(color: gold),
+        titleTextStyle: GoogleFonts.lalezar(fontSize: 25, color: gold),
       ),
       listTileTheme: ListTileThemeData(
         textColor: onSurface,
         iconColor: gold,
-        titleTextStyle: text.titleMedium?.copyWith(color: onSurface),
-        subtitleTextStyle: text.bodyMedium?.copyWith(color: dark ? const Color(0xFFB8C4BE) : const Color(0xFF5A5A5A)),
+        titleTextStyle: tt.titleMedium,
+        subtitleTextStyle: tt.bodyMedium?.copyWith(color: muted),
       ),
-      dividerColor: dark ? Colors.white24 : Colors.black12,
+      dividerColor: dark ? const Color(0xFF22322C) : const Color(0xFFE2DCCC),
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -69,43 +87,62 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: teal,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: gold,
+          side: const BorderSide(color: gold),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: dark ? const Color(0xFF12201C) : Colors.white,
+        labelStyle: TextStyle(color: muted),
+        hintStyle: TextStyle(color: muted),
+        prefixIconColor: gold,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: gold, width: 1.6)),
+      ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected) ? teal : Colors.transparent),
-          foregroundColor: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected) ? Colors.white : onSurface),
-          side: WidgetStatePropertyAll(BorderSide(color: dark ? Colors.white24 : Colors.black26)),
+          backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? teal : Colors.transparent),
+          foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : onSurface),
+          side: WidgetStatePropertyAll(BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
           shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : Colors.grey),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? teal : Colors.grey.shade700),
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : const Color(0xFF9AA8A3)),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? teal : const Color(0xFF33413C)),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: amoled ? Colors.black : (dark ? const Color(0xFF101614) : Colors.white),
+        backgroundColor: amoled ? Colors.black : (dark ? const Color(0xFF0B1614) : Colors.white),
         indicatorColor: teal,
-        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? Colors.white : (dark ? Colors.white70 : Colors.black54))),
-        labelTextStyle: WidgetStatePropertyAll(TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: onSurface)),
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? Colors.white : muted)),
+        labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.contains(WidgetState.selected) ? onSurface : muted)),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: gold,
-        inactiveTrackColor: Colors.white24,
+        inactiveTrackColor: dark ? const Color(0xFF2A3A34) : const Color(0xFFE3DCCB),
         thumbColor: gold,
-        trackHeight: 4,
+        overlayColor: gold.withValues(alpha: .16),
+        trackHeight: 5,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: tealDark,
+        backgroundColor: tealDeep,
         contentTextStyle: const TextStyle(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: gold),
     );
   }
 
@@ -114,7 +151,14 @@ class AppTheme {
   static LinearGradient hero(ColorScheme s) => const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [tealDark, teal, gold, goldLight],
-        stops: [0, 0.4, 0.75, 1],
+        colors: [tealDeep, teal, lagoon, gold],
+        stops: [0, .38, .68, 1],
+      );
+
+  static LinearGradient aurora(ColorScheme s) => const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [tealDeep, teal, gold, goldLight],
+        stops: [0, .45, .82, 1],
       );
 }

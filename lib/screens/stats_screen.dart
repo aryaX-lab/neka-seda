@@ -1,6 +1,9 @@
+// lib/screens/stats_screen.dart
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import '../models/song.dart';
 import '../providers/core.dart';
 import '../services/core.dart';
 import '../theme/app_theme.dart';
@@ -19,24 +22,23 @@ class _StatsProScreenState extends State<StatsProScreen> {
   @override
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
-    final s = Theme.of(context).colorScheme;
     final week = StatsService.lastDays(7);
     final maxMs = week.fold<int>(1, (m, e) => e.value > m ? e.value : m);
+    final hasWeek = week.any((e) => e.value > 0);
     final streak = StatsService.streak();
 
-    // سبک‌ها از روی آهنگ‌های پخش‌شده
     final genreMs = <String, int>{};
     for (final m in StatsService.top(by: 1)) {
       final id = m['id'] as String;
-      final song = catalog.allSongs.where((x) => x.id == id).firstOrNull;
+      Song? song;
+      for (final x in catalog.allSongs) { if (x.id == id) { song = x; break; } }
       final g = song?.genre ?? 'سایر';
       genreMs[g] = (genreMs[g] ?? 0) + ((m['ms'] as num?)?.toInt() ?? 0);
     }
-    final genreColors = [AppTheme.gold, AppTheme.teal, const Color(0xFF2E9E8F), const Color(0xFFD96C4F), const Color(0xFF7FB069), const Color(0xFFB57EDC)];
+    final genreEntries = genreMs.entries.where((e) => e.value > 0).toList();
 
-    final days = StatsService.days();
     final now = DateTime.now();
-    final filtered = days.where((m) {
+    final filtered = StatsService.days().where((m) {
       final d = DateTime.tryParse(m['day'] as String);
       if (d == null) return false;
       final diff = now.difference(d).inDays;
@@ -49,77 +51,66 @@ class _StatsProScreenState extends State<StatsProScreen> {
     return AppShell(
       index: 4,
       child: Scaffold(
-        appBar: AppBar(title: const Text('آمار من')),
+        appBar: AppBar(title: Text('آمار من', style: GoogleFonts.lalezar(fontSize: 25, color: AppTheme.gold))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
-          // کارت امروز + استریک
           Row(children: [
             Expanded(child: _statCard('امروز', Formatters.duration(StatsService.todayMs()), '${StatsService.todayPlays()} پخش', AppTheme.teal)),
             const SizedBox(width: 12),
             Expanded(child: _statCard('استریک', '$streak', 'روز پشت‌سرهم', AppTheme.gold)),
           ]),
-          const SizedBox(height: 16),
-          // نمودار میله‌ای هفته
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), color: s.surfaceContainerHighest.withValues(alpha: .5)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('۷ روز اخیر', style: TextStyle(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 16),
-              SizedBox(height: 160, child: BarChart(BarChartData(
-                maxY: maxMs.toDouble(),
-                gridData: const FlGridData(show: false),
-                borderData: FlBorderData(show: false),
-                titlesData: FlTitlesData(
-                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 28,
-                    getTitlesWidget: (v, m) {
-                      final i = v.toInt();
-                      if (i < 0 || i >= week.length) return const SizedBox();
-                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text('${i + 1}', style: const TextStyle(fontSize: 10)));
-                    })),
-                ),
-                barGroups: [
-                  for (var i = 0; i < week.length; i++)
-                    BarChartGroupData(x: i, barRods: [
-                      BarChartRodData(toY: week[i].value.toDouble(), width: 14, borderRadius: BorderRadius.circular(6),
-                        gradient: const LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [AppTheme.teal, AppTheme.gold])),
-                    ]),
-                ],
-              ))),
-            ]),
-          ),
-          const SizedBox(height: 16),
-          // نمودار دایره‌ای سبک‌ها
-          if (genreMs.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), color: s.surfaceContainerHighest.withValues(alpha: .5)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('سبک‌های گوش‌داده', style: TextStyle(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 16),
-                SizedBox(height: 180, child: PieChart(PieChartData(
-                  sectionsSpace: 2, centerSpaceRadius: 42,
-                  sections: [
-                    for (var i = 0; i < genreMs.entries.length; i++)
-                      PieChartSectionData(value: genreMs.entries.elementAt(i).value.toDouble(),
-                        color: genreColors[i % genreColors.length], radius: 50, title: ''),
-                  ],
-                ))),
-                const SizedBox(height: 12),
-                Wrap(spacing: 12, runSpacing: 6, children: [
-                  for (var i = 0; i < genreMs.entries.length; i++)
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: genreColors[i % genreColors.length])),
-                      const SizedBox(width: 6),
-                      Text(genreMs.entries.elementAt(i).key, style: const TextStyle(fontSize: 12)),
-                    ]),
-                ]),
-              ]),
-            ),
-          const SizedBox(height: 16),
-          // تاریخچه قابل فیلتر
+          const SizedBox(height: 14),
+          _panel('۷ روز اخیر', SizedBox(
+            height: 170,
+            child: hasWeek
+                ? BarChart(BarChartData(
+                    maxY: maxMs.toDouble(),
+                    gridData: const FlGridData(show: false),
+                    borderData: FlBorderData(show: false),
+                    titlesData: FlTitlesData(
+                      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 26,
+                        getTitlesWidget: (v, m) {
+                          final i = v.toInt();
+                          if (i < 0 || i >= week.length) return const SizedBox();
+                          return Padding(padding: const EdgeInsets.only(top: 6), child: Text(week[i].key.substring(8), style: const TextStyle(fontSize: 10, color: AppTheme.cream)));
+                        })),
+                    ),
+                    barGroups: [
+                      for (var i = 0; i < week.length; i++)
+                        BarChartGroupData(x: i, barRods: [
+                          BarChartRodData(toY: week[i].value.toDouble(), width: 15, borderRadius: BorderRadius.circular(7),
+                            gradient: const LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [AppTheme.teal, AppTheme.gold])),
+                        ]),
+                    ],
+                  ))
+                : const _ChartEmpty(text: 'هنوز گوش نداده‌ای'),
+          )),
+          const SizedBox(height: 14),
+          _panel('سبک‌های گوش‌داده', SizedBox(
+            height: 200,
+            child: genreEntries.isEmpty
+                ? const _ChartEmpty(text: 'با پخش آهنگ، این نمودار پر می‌شود')
+                : Row(children: [
+                    Expanded(child: PieChart(PieChartData(sectionsSpace: 3, centerSpaceRadius: 38,
+                      sections: [
+                        for (var i = 0; i < genreEntries.length; i++)
+                          PieChartSectionData(value: genreEntries[i].value.toDouble(), color: AppTheme.chart[i % AppTheme.chart.length], radius: 48, title: ''),
+                      ]))),
+                    const SizedBox(width: 12),
+                    Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < genreEntries.length && i < 8; i++)
+                          Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: AppTheme.chart[i % AppTheme.chart.length])),
+                            const SizedBox(width: 6),
+                            Text(genreEntries[i].key, style: const TextStyle(fontSize: 12)),
+                          ])),
+                      ]),
+                  ]),
+          )),
+          const SizedBox(height: 14),
           SegmentedButton<String>(
             segments: const [
               ButtonSegment(value: 'today', label: Text('امروز')),
@@ -132,29 +123,53 @@ class _StatsProScreenState extends State<StatsProScreen> {
           ),
           const SizedBox(height: 8),
           if (filtered.isEmpty)
-            const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('داده‌ای در این بازه نیست.')))
+            const Padding(padding: EdgeInsets.all(26), child: Center(child: Text('داده‌ای در این بازه نیست.')))
           else
             ...filtered.map((m) => ListTile(
-              leading: const Icon(Icons.calendar_today_rounded, color: AppTheme.gold),
-              title: Text(m['day'] as String),
-              subtitle: Text('${(m['plays'] as num?)?.toInt() ?? 0} پخش'),
-              trailing: Text(Formatters.duration((m['ms'] as num?)?.toInt() ?? 0)),
-            )),
+                  leading: const Icon(Icons.calendar_today_rounded),
+                  title: Text(m['day'] as String),
+                  subtitle: Text('${(m['plays'] as num?)?.toInt() ?? 0} پخش'),
+                  trailing: Text(Formatters.duration((m['ms'] as num?)?.toInt() ?? 0), style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.w800)),
+                )),
         ]),
       ),
     );
   }
 
+  Widget _panel(String title, Widget child) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), color: AppTheme.card, border: Border.all(color: AppTheme.teal.withValues(alpha: .25))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          const SizedBox(height: 14),
+          child,
+        ]));
+
   Widget _statCard(String t, String v, String sub, Color c) => Container(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .3), c.withValues(alpha: .1)]),
-          border: Border.all(color: c.withValues(alpha: .4))),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .34), c.withValues(alpha: .10)]),
+          border: Border.all(color: c.withValues(alpha: .5)),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t, style: TextStyle(color: c, fontWeight: FontWeight.w700, fontSize: 12)),
+          Text(t, style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 12.5)),
           const SizedBox(height: 6),
-          Text(v, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+          Text(v, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+          Text(sub, style: const TextStyle(fontSize: 11.5, color: AppTheme.cream)),
         ]));
+}
+
+class _ChartEmpty extends StatelessWidget {
+  final String text;
+  const _ChartEmpty({required this.text});
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.insights_rounded, size: 34, color: AppTheme.gold.withValues(alpha: .5)),
+          const SizedBox(height: 8),
+          Text(text, style: const TextStyle(color: AppTheme.cream, fontSize: 13)),
+        ]),
+      );
 }

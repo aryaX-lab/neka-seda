@@ -21,6 +21,11 @@ def flutterVersionCode = localProperties.getProperty('flutter.versionCode') ?: '
 def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
 
 android {
+    packagingOptions {
+        resources {
+            excludes += ["META-INF/*", "kotlin/**", "**/*.kotlin_metadata", "DebugProbesKt.bin"]
+        }
+    }
     namespace "com.melika.nekaseda"
     compileSdk 36
     ndkVersion "27.0.12077973"
