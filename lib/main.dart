@@ -12,6 +12,7 @@ import 'providers/core.dart';
 import 'screens/library_screens.dart';
 import 'screens/player_screens.dart';
 import 'screens/stats_screen.dart';
+import 'screens/library_pro.dart';
 import 'screens/splash_screen.dart';
 import 'screens/utility_screens.dart';
 import 'services/core.dart';
@@ -121,7 +122,7 @@ class NekaSedaApp extends StatelessWidget {
               '/artists': (_) => const ArtistsScreen(),
               '/artist_details': (ctx) => ArtistDetailsScreen(artistId: (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
               '/genre': (ctx) => GenreScreen(genreKey: (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
-              '/library': (_) => const LibraryScreen(),
+              '/library': (_) => const LibraryProScreen(),
               '/search': (_) => const SearchScreen(),
               '/now_playing': (_) => const NowPlayingScreen(),
               '/queue': (_) => const QueueScreen(),
@@ -131,7 +132,7 @@ class NekaSedaApp extends StatelessWidget {
               '/settings': (_) => const SettingsScreen(),
               '/driving': (_) => const DrivingModeScreen(),
               '/about': (_) => const AboutScreen(),
-              '/playlist': (ctx) => PlaylistSongsScreen(playlistId: (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
+              '/playlist': (ctx) => PlaylistManageScreen(playlistId: (ModalRoute.of(ctx)?.settings.arguments as String?) ?? ''),
             },
           );
         });
