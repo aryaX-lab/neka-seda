@@ -28,8 +28,14 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               IconButton(icon: const Icon(Icons.delete_sweep_rounded), onPressed: () async { await CacheManager.instance.clearAll(); if (mounted) setState(() {}); }),
           ],
         ),
-        body: items.isEmpty
-            ? const Center(child: Text('هنوز آهنگی دانلود نشده است.'))
+          body: items.isEmpty
+            ? const Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.download_done_rounded, size: 54, color: AppTheme.gold),
+                  SizedBox(height: 12),
+                  Text('هنوز آهنگی دانلود نشده است.'),
+                ]),
+              )
             : ListView.builder(
                 itemCount: items.length,
                 itemBuilder: (c, i) {
@@ -202,18 +208,17 @@ class AboutScreen extends StatelessWidget {
         ])),
         const SizedBox(height: 22),
         _card('سازنده', AppConstants.developer, Icons.person_rounded),
-        _card('سازگاری', 'اندروید ۵ تا ۱۶ (API 21–36)', Icons.android_rounded),
+        _card('سازگاری', 'اندروید ۵ تا ۱۷ (API 21–37)', Icons.android_rounded),
         _card('معماری', 'بدون سرور مرکزی — داده‌ها فقط روی دستگاه', Icons.cloud_off_rounded),
         _card('حریم خصوصی', 'بدون اشتراک‌گذاری آهنگ؛ پخش فقط داخل اپ', Icons.lock_rounded),
         const SizedBox(height: 18),
         Text('تغییرات نسخه ${AppConstants.appVersion}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.gold)),
         const SizedBox(height: 8),
-        _item('رابط کاربری نسل ۲۰۲۷ با پالت اختصاصی نکا'),
-        _item('کتابخانهٔ گرید واکنش‌گرا با کارت‌های بهینه'),
-        _item('آمار پیشرفته: نمودار هفتگی، سبک‌ها و استریک'),
-        _item('پلی‌لیست‌های فقط‌خواندنی و پخش اختصاصی'),
-        _item('اسپلش پایدار بدون صفحهٔ طوسی'),
-        _item('حذف اشتراک‌گذاری و ویرایش پلی‌لیست'),
+                _item('رابط کاربری نسل ۲۰۲۷ با پالت اختصاصی نکا'),
+        _item('اسپلش ویدیویی پایدار (تبدیل خودکار در CI)'),
+        _item('بازگردانی ساخت پلی‌لیست + گرید واکنش‌گرا'),
+        _item('اصلاح ترتیب زمان پخش و کنتراست آمار'),
+        _item('مهاجرت به Built-in Kotlin'),
         _item('بهینه‌سازی حجم، رم و مصرف پردازنده'),
         const SizedBox(height: 18),
         const Center(child: Text('ساخته‌شده با ❤️ برای موسیقی مازنی', textAlign: TextAlign.center)),

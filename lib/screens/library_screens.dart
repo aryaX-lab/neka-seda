@@ -285,6 +285,8 @@ class _ArtistDetailsScreenState extends State<ArtistDetailsScreen> {
             CoverImage(url: a.absolutePhotoUrl(catalog.baseUrl), size: 120, radius: 60),
             const SizedBox(height: 12),
             Text(a.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            Text('${songs.length} آهنگ', style: const TextStyle(fontSize: 13, color: AppTheme.cream)),
           ])),
         const SizedBox(height: 16),
         if (songs.isNotEmpty)
@@ -413,10 +415,18 @@ class _SearchScreenState extends State<SearchScreen> {
                 ActionChip(avatar: const Icon(Icons.delete_sweep_rounded, size: 16), label: const Text('پاک کردن'), onPressed: lib.clearSearch),
               ]),
             ),
-          Expanded(
-            child: results.isEmpty
-                ? const Center(child: Text('نتیجه‌ای یافت نشد.'))
-                : ListView.builder(itemCount: results.length, itemBuilder: (c, i) => SongTile(song: results[i], index: i, queue: results)),
+                    Expanded(
+            child: _q.isEmpty && _genre.isEmpty && _artist.isEmpty
+                ? Center(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.search_rounded, size: 56, color: AppTheme.gold.withValues(alpha: .5)),
+                      const SizedBox(height: 12),
+                      const Text('برای جستجو تایپ کنید…'),
+                    ]),
+                  )
+                : results.isEmpty
+                    ? const Center(child: Text('نتیجه‌ای یافت نشد.'))
+                    : ListView.builder(itemCount: results.length, itemBuilder: (c, i) => SongTile(song: results[i], index: i, queue: results)),
           ),
         ]),
       ),

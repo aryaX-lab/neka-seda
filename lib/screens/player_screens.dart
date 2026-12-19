@@ -174,10 +174,13 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
                       onChanged: (v) => player.seek(Duration(milliseconds: v.round())),
                     ),
                   ),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(Formatters.dur(pos), style: const TextStyle(color: Colors.white70)),
-                    Text(Formatters.dur(dur), style: const TextStyle(color: Colors.white70)),
-                  ]),
+            Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text(Formatters.dur(pos), style: const TextStyle(color: Colors.white70)),
+                      Text(Formatters.dur(dur), style: const TextStyle(color: Colors.white70)),
+                    ]),
+                  ),
                 ]);
               },
             ),

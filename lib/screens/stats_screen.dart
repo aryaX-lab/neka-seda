@@ -149,15 +149,15 @@ class _StatsProScreenState extends State<StatsProScreen> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .34), c.withValues(alpha: .10)]),
-          border: Border.all(color: c.withValues(alpha: .5)),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .45), c.withValues(alpha: .15)]),
+          border: Border.all(color: c.withValues(alpha: .55)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t, style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 12.5)),
+          Text(t, style: TextStyle(color: Color.lerp(c, Colors.white, .65), fontWeight: FontWeight.w800, fontSize: 13)),
           const SizedBox(height: 6),
-          Text(v, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900)),
+          Text(v, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Colors.white)),
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(fontSize: 11.5, color: AppTheme.cream)),
+          Text(sub, style: const TextStyle(fontSize: 11.5, color: Colors.white70)),
         ]));
 }
 
