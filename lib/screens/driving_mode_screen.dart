@@ -20,14 +20,8 @@ class DrivingModeScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text('حالت رانندگی',
-                  style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
-              IconButton(
-                iconSize: 32,
-                color: Colors.white,
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
-              ),
+              const Text('حالت رانندگی', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
+              IconButton(iconSize: 32, color: Colors.white, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
             ]),
             const SizedBox(height: 20),
             Expanded(
@@ -36,8 +30,7 @@ class DrivingModeScreen extends StatelessWidget {
                   player.currentSong?.title ?? 'آهنگی پخش نمی‌شود',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -45,27 +38,18 @@ class DrivingModeScreen extends StatelessWidget {
               textDirection: TextDirection.ltr,
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 _Big(icon: Icons.skip_previous_rounded, onTap: player.previous),
-                _Big(
-                  icon: player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  onTap: player.playPause,
-                  primary: true,
-                ),
+                _Big(icon: player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, onTap: player.playPause, primary: true),
                 _Big(icon: Icons.skip_next_rounded, onTap: player.next),
               ]),
             ),
             const SizedBox(height: 24),
             SizedBox(
-              width: double.infinity,
-              height: 80,
+              width: double.infinity, height: 80,
               child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.teal,
-                  textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                ),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.teal, textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                 onPressed: () {
                   if (jaddei.isEmpty) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('آهنگ جاده‌ای موجود نیست.')));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('آهنگ جاده‌ای موجود نیست.')));
                     return;
                   }
                   player.playSongs(jaddei, 0, catalog.baseUrl);
@@ -87,33 +71,23 @@ class DrivingModeScreen extends StatelessWidget {
 }
 
 class _Big extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool primary;
+  final IconData icon; final VoidCallback onTap; final bool primary;
   const _Big({required this.icon, required this.onTap, this.primary = false});
-
   @override
   Widget build(BuildContext context) => InkWell(
         borderRadius: BorderRadius.circular(60),
         onTap: onTap,
         child: Container(
-          width: primary ? 110 : 90,
-          height: primary ? 110 : 90,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: primary ? AppTheme.gold : Colors.white12,
-          ),
+          width: primary ? 110 : 90, height: primary ? 110 : 90,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: primary ? AppTheme.gold : Colors.white12),
           child: Icon(icon, size: primary ? 56 : 44, color: primary ? AppTheme.bg : Colors.white),
         ),
       );
 }
 
 class _Toggle extends StatelessWidget {
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
+  final String label; final bool active; final VoidCallback onTap;
   const _Toggle({required this.label, required this.active, required this.onTap});
-
   @override
   Widget build(BuildContext context) => OutlinedButton(
         style: OutlinedButton.styleFrom(
@@ -122,7 +96,6 @@ class _Toggle extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           textStyle: const TextStyle(fontSize: 18),
         ),
-        onPressed: onTap,
-        child: Text(label),
+        onPressed: onTap, child: Text(label),
       );
 }
