@@ -3,8 +3,10 @@
 -keep class * implements io.flutter.embedding.engine.plugins.FlutterPlugin { *; }
 -keep class io.flutter.** { *; }
 -keep class com.google.android.play.core.** { *; }
+-keep class com.github.dart_lang.** { *; }
+-keep class androidx.** { *; }
+-keepattributes *Annotation*
 -dontwarn com.google.android.play.core.**
 -dontwarn io.flutter.**
 -dontwarn com.ryanheise.**
--keepattributes *Annotation*
--keep class androidx.** { *; }
+-dontwarn com.github.dart_lang.**

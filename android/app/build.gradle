@@ -22,8 +22,8 @@ def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '
 
 android {
     namespace "com.melika.nekaseda"
-    compileSdk 36
-    ndkVersion "27.0.12077973"
+    compileSdk 37
+    ndkVersion "28.2.13676358"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -34,7 +34,7 @@ android {
     defaultConfig {
         applicationId "com.melika.nekaseda"
         minSdk 21
-        targetSdk 36
+        targetSdk 37
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
@@ -61,9 +61,12 @@ android {
         }
     }
 
-    packagingOptions {
+    packaging {
         resources {
             excludes += ["META-INF/*", "kotlin/**", "**/*.kotlin_metadata", "DebugProbesKt.bin"]
+        }
+        jniLibs {
+            useLegacyPackaging = false
         }
     }
 }
