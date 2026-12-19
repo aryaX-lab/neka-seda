@@ -9,7 +9,7 @@ class CoverImage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: CachedNetworkImage(
-        imageUrl: url, width: size, height: size, fit: BoxFit.cover,
+        imageUrl: url, width: size, height: size, fit: BoxFit.cover, memCacheWidth: (size * 2).round(),
         placeholder: (c, u) => Container(width: size, height: size,
           color: const Color(0xFF151B19), child: const Icon(Icons.music_note, color: Colors.white38)),
         errorWidget: (c, u, e) => Container(width: size, height: size,

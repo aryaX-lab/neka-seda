@@ -1,3 +1,4 @@
 -keep class com.melika.nekaseda.** { *; }
 -keep class com.ryanheise.audioservice.** { *; }
 -keep class androidx.media.** { *; }
+-dontwarn com.ryanheise.**

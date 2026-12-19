@@ -20,7 +20,6 @@ class _LibraryProScreenState extends State<LibraryProScreen> {
     final all = catalog.allSongs;
     final favs = lib.favorites;
     final pls = lib.playlists;
-    final wide = MediaQuery.of(context).size.width >= 720;
 
     return AppShell(
       index: 1,
@@ -53,9 +52,7 @@ class _LibraryProScreenState extends State<LibraryProScreen> {
                         onSelected: (v) async {
                           if (v == 'play') {
                             if (p.songs.isEmpty) return;
-                            final player = context.read<PlayerProvider>();
-                            await player.playSongs(p.songs, 0, catalog.baseUrl);
-                            if (context.mounted) Navigator.pushNamed(context, '/now_playing');
+                            final nav = Navigator.of(context); final player = context.read<PlayerProvider>(); await player.playSongs(p.songs, 0, catalog.baseUrl); nav.pushNamed('/now_playing');
                           } else if (v == 'rename') {
                             final n = await _ask(context, initial: p.name);
                             if (n != null && n.trim().isNotEmpty) lib.renamePlaylist(p.id, n.trim());

@@ -39,16 +39,26 @@ class StatsService {
     _d.put(k, dm);
   }
 
+  static final Map<String, int> _pending = {};
   static void addMs(String id, int ms) {
-    final m = asMap(_b.get(id));
-    m['ms'] = ((m['ms'] as num?)?.toInt() ?? 0) + ms;
-    _b.put(id, m);
+    _pending[id] = (_pending[id] ?? 0) + ms;
+    if ((_pending[id] ?? 0) >= 5000) flush();
+  }
+  static void flush() {
+    if (_pending.isEmpty) return;
     final k = _dayKey();
     final dm = asMap(_d.get(k));
-    dm['ms'] = ((dm['ms'] as num?)?.toInt() ?? 0) + ms;
+    var dayAdd = 0;
+    _pending.forEach((id, ms) {
+      final m = asMap(_b.get(id));
+      m['ms'] = ((m['ms'] as num?)?.toInt() ?? 0) + ms;
+      _b.put(id, m);
+      dayAdd += ms;
+    });
+    dm['ms'] = ((dm['ms'] as num?)?.toInt() ?? 0) + dayAdd;
     _d.put(k, dm);
+    _pending.clear();
   }
-
   static int totalMs() {
     var t = 0;
     for (final k in _b.keys) { t += (asMap(_b.get(k))['ms'] as num?)?.toInt() ?? 0; }
@@ -210,7 +220,7 @@ class NekaSedaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandl
       if (player.playing) { final delta = p.inMilliseconds - _lastPosMs; if (delta > 0 && delta < 2000 && currentSong != null) StatsService.addMs(currentSong!.id, delta); }
       _lastPosMs = p.inMilliseconds;
     });
-    Timer.periodic(const Duration(seconds: 5), (_) => _persist());
+    Timer.periodic(const Duration(seconds: 5), (_) { _persist(); StatsService.flush(); });
     player.errorStream.listen((_) { if (currentSong != null) { unavailable.add(currentSong!.id); NotificationCenter.push('آهنگ در دسترس نیست', currentSong!.title, 'error'); _broadcast(); } });
   }
 
