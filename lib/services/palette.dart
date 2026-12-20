@@ -1,8 +1,7 @@
-// lib/services/palette.dart
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:material_color_utilities/material_color_utilities.dart';
 
 Future<Color?> dominantColor(String url) async {
   try {
@@ -21,23 +20,32 @@ Future<Color?> dominantColor(String url) async {
     final image = await completer.future.timeout(const Duration(seconds: 6));
     final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     if (data == null) return null;
+
     final bytes = data.buffer.asUint8List();
     final total = image.width * image.height;
-    final step = math.max(1, total ~/ 4000);
-    final buckets = <int, int>{};
+    final step = (total / 4000).ceil();
+    final pixels = <int>[];
+
     for (var i = 0; i < total; i += step) {
       final o = i * 4;
       final r = bytes[o], g = bytes[o + 1], b = bytes[o + 2], a = bytes[o + 3];
       if (a < 200) continue;
-      final mx = math.max(r, math.max(g, b));
-      final mn = math.min(r, math.min(g, b));
-      if (mx < 42 || mn > 226) continue;
-      final key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
-      buckets[key] = (buckets[key] ?? 0) + 1;
+      // تبدیل به ARGB int
+      pixels.add((0xFF << 24) | (r << 16) | (g << 8) | b);
     }
-    if (buckets.isEmpty) return null;
-    final best = buckets.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
-    return Color.fromARGB(255, ((best >> 8) & 0xF) * 17, ((best >> 4) & 0xF) * 17, (best & 0xF) * 17);
+
+    if (pixels.isEmpty) return null;
+
+    // Score.score یک Map<int,int> می‌گیرد (color → population)
+    final population = <int, int>{};
+    for (final p in pixels) {
+      population[p] = (population[p] ?? 0) + 1;
+    }
+
+    final result = Score.score(population, desired: 128);
+    if (result.isEmpty) return null;
+
+    return Color(result.first);
   } catch (_) {
     return null;
   }
