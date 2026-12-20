@@ -57,27 +57,28 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
   }
 
   void _sleepSheet(BuildContext context) {
-    final player = context.read<PlayerProvider>();
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(padding: EdgeInsets.all(16), child: Text('تایمر خواب', style: TextStyle(fontWeight: FontWeight.w800))),
-          ...[10, 20, 30, 45, 60].map((m) => ListTile(
-                leading: const Icon(Icons.bedtime_rounded),
-                title: Text('$m دقیقه'),
-                onTap: () { player.setSleep(m); Navigator.pop(ctx); },
-              )),
-          if (player.sleepUntil != null)
-            ListTile(
-              leading: const Icon(Icons.cancel_rounded),
-              title: const Text('لغو تایمر'),
-              onTap: () { player.cancelSleep(); Navigator.pop(ctx); },
-            ),
-        ]),
-      ),
-    );
-  }
+  final player = context.read<PlayerProvider>();
+  showModalBottomSheet(
+    context: context,
+    builder: (ctx) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Padding(padding: EdgeInsets.all(16), child: Text('تایمر خواب', style: TextStyle(fontWeight: FontWeight.w800))),
+        ...[10, 20, 30, 45, 60].map((m) => ListTile(
+              leading: const Icon(Icons.bedtime_rounded),
+              title: Text('$m دقیقه'),
+              subtitle: const Text('با fade out 30 ثانیه', style: TextStyle(fontSize: 11, color: Colors.white54)),
+              onTap: () { player.setSleep(m); Navigator.pop(ctx); },
+            )),
+        if (player.sleepUntil != null)
+          ListTile(
+            leading: const Icon(Icons.cancel_rounded),
+            title: const Text('لغو تایمر'),
+            onTap: () { player.cancelSleep(); Navigator.pop(ctx); },
+          ),
+      ]),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +125,10 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
         title: Text('در حال پخش', style: GoogleFonts.lalezar(fontSize: 23, color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
+          IconButton(
+                     icon: const Icon(Icons.equalizer_rounded, color: Colors.white),
+                     onPressed: () => Navigator.pushNamed(context, '/equalizer'),
+                     ),
           IconButton(icon: const Icon(Icons.queue_music_rounded, color: Colors.white), onPressed: () => Navigator.pushNamed(context, '/queue')),
           IconButton(icon: Icon(Icons.bedtime_rounded, color: player.sleepUntil != null ? accent : Colors.white), onPressed: () => _sleepSheet(context)),
         ],

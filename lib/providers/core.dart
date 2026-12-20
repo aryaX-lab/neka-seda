@@ -96,6 +96,10 @@ class CatalogProvider extends ChangeNotifier {
 }
 
 class PlayerProvider extends ChangeNotifier {
+  List<double> _equalizerBands = List.filled(10, 0.0);
+  bool _autoEq = false;
+  List<double> get equalizerBands => _equalizerBands;
+  bool get autoEq => _autoEq;
   NekaSedaAudioHandler? _h; LibraryProvider? _lib; String? _error;
   bool get ready => _h != null;
   NekaSedaAudioHandler get handler => _h!;
@@ -122,6 +126,33 @@ class PlayerProvider extends ChangeNotifier {
     if (ok) { _lib?.addHistory(s[i.clamp(0, s.length - 1)]); _error = null; } else { _error = 'این آهنگ موقتاً در دسترس نیست.'; }
     notifyListeners();
   }
+  void setEqualizerBands(List<double> bands) {
+  _equalizerBands = bands;
+  notifyListeners();
+  // TODO: اعمال واقعی روی audio_session یا platform channel
+}
+
+void setAutoEq(bool value) {
+  _autoEq = value;
+  notifyListeners();
+}
+
+// Auto EQ بر اساس ژانر
+void applyAutoEq(String? genre) {
+  if (!_autoEq || genre == null) return;
+  final presets = {
+    'shotti': [4, 3, 2, 3, 0, -2, 2, 3, 4, 3], // Electronic
+    'takdast': [3, 2, 1, 2, 0, -1, 0, 1, 2, 3], // Jazz
+    'hamasi': [5, 4, 3, 2, 0, -1, 2, 3, 4, 5], // Rock
+    'jaddei': [0, 2, 4, 5, 6, 5, 4, 2, 0, -2], // Pop
+    'remix': [4, 3, 2, 3, 0, -2, 2, 3, 4, 3], // Electronic
+  };
+  final preset = presets[genre];
+  if (preset != null) {
+    _equalizerBands = preset.map((e) => e.toDouble()).toList();
+    notifyListeners();
+  }
+}
   Future<void> resume(List<Song> all) async { await _h?.resume(all); notifyListeners(); }
   Future<void> playAt(int i) async => _h?.skipToQueueItem(i);
   Future<void> playPause() async { if (_h == null) return; if (isPlaying) { await _h!.pause(); } else { unawaited(_h!.play()); } }
