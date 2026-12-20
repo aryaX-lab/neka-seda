@@ -1,12 +1,13 @@
-// lib/theme/app_theme.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
+  // پالت زنده‌تر (gold → amber زنده)
   static const teal = Color(0xFF0E6B5C);
   static const tealDeep = Color(0xFF06322B);
   static const tealDark = Color(0xFF083D34);
   static const gold = Color(0xFFE8B34B);
+  static const amberVivid = Color(0xFFFFB703); // amber زنده‌تر برای اکشن‌ها
   static const goldLight = Color(0xFFF7DFA5);
   static const cream = Color(0xFFF5E6C8);
   static const ember = Color(0xFFD96C4F);
@@ -15,7 +16,7 @@ class AppTheme {
   static const lagoon = Color(0xFF2E9E8F);
   static const electric = Color(0xFF2E7CF6);
   static const success = Color(0xFF3FBF7F);
-  static const warning = Color(0xFFF2A93B);
+  static const warning = Color(0xFFFFB703);
   static const danger = Color(0xFFE5484D);
   static const info = Color(0xFF3AA6DD);
   static const bg = Color(0xFF07100E);
@@ -23,7 +24,7 @@ class AppTheme {
   static const card = Color(0xFF14211D);
   static const scrim = Color(0xCC040A09);
 
-  static const chart = [gold, lagoon, ember, moss, orchid, electric, info, warning];
+  static const chart = [amberVivid, lagoon, ember, moss, orchid, electric, info, warning];
 
   static ThemeData build(ColorScheme scheme, {bool amoled = false}) {
     final dark = scheme.brightness == Brightness.dark;
@@ -34,7 +35,7 @@ class AppTheme {
       onPrimary: Colors.white,
       primaryContainer: tealDark,
       onPrimaryContainer: goldLight,
-      secondary: gold,
+      secondary: amberVivid, // amber زنده به‌جای gold
       onSecondary: const Color(0xFF1A1206),
       secondaryContainer: goldLight,
       onSecondaryContainer: const Color(0xFF1A1206),
@@ -49,15 +50,15 @@ class AppTheme {
 
     final base = ThemeData(useMaterial3: true, colorScheme: cs);
     final tt = base.textTheme.copyWith(
-      displaySmall: GoogleFonts.lalezar(fontSize: 42, height: 1.12, color: onSurface),
-      headlineMedium: GoogleFonts.lalezar(fontSize: 30, color: onSurface),
-      headlineSmall: GoogleFonts.lalezar(fontSize: 24, color: onSurface),
-      titleLarge: GoogleFonts.vazirmatn(fontSize: 21, fontWeight: FontWeight.w800, color: onSurface),
+      displaySmall: GoogleFonts.lalezar(fontSize: 44, height: 1.12, color: onSurface), // scale بزرگ‌تر
+      headlineMedium: GoogleFonts.lalezar(fontSize: 32, color: onSurface),
+      headlineSmall: GoogleFonts.lalezar(fontSize: 26, color: onSurface),
+      titleLarge: GoogleFonts.vazirmatn(fontSize: 22, fontWeight: FontWeight.w900, color: onSurface), // وزن متضاد
       titleMedium: GoogleFonts.vazirmatn(fontSize: 17, fontWeight: FontWeight.w700, color: onSurface),
       bodyLarge: GoogleFonts.vazirmatn(fontSize: 15.5, color: onSurface),
       bodyMedium: GoogleFonts.vazirmatn(fontSize: 14, color: onSurface),
       bodySmall: GoogleFonts.vazirmatn(fontSize: 12.5, color: muted),
-      labelLarge: GoogleFonts.vazirmatn(fontSize: 14, fontWeight: FontWeight.w700, color: onSurface),
+      labelLarge: GoogleFonts.vazirmatn(fontSize: 14, fontWeight: FontWeight.w800, color: onSurface),
     );
 
     return base.copyWith(
@@ -67,36 +68,36 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        iconTheme: const IconThemeData(color: gold),
-        actionsIconTheme: const IconThemeData(color: gold),
-        titleTextStyle: GoogleFonts.lalezar(fontSize: 25, color: gold),
+        iconTheme: const IconThemeData(color: amberVivid),
+        actionsIconTheme: const IconThemeData(color: amberVivid),
+        titleTextStyle: GoogleFonts.lalezar(fontSize: 27, color: amberVivid),
       ),
       listTileTheme: ListTileThemeData(
         textColor: onSurface,
-        iconColor: gold,
+        iconColor: amberVivid,
         titleTextStyle: tt.titleMedium,
         subtitleTextStyle: tt.bodyMedium?.copyWith(color: muted),
       ),
       dividerColor: dark ? const Color(0xFF22322C) : const Color(0xFFE2DCCC),
       cardTheme: CardThemeData(
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)), // گردتر
         color: dark ? card : Colors.white,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: teal,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)), // کپسولی‌تر
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: gold,
-          side: const BorderSide(color: gold),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          foregroundColor: amberVivid,
+          side: const BorderSide(color: amberVivid, width: 1.5),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -104,17 +105,17 @@ class AppTheme {
         fillColor: dark ? const Color(0xFF12201C) : Colors.white,
         labelStyle: TextStyle(color: muted),
         hintStyle: TextStyle(color: muted),
-        prefixIconColor: gold,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: gold, width: 1.6)),
+        prefixIconColor: amberVivid,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: amberVivid, width: 1.8)),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? teal : Colors.transparent),
           foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : onSurface),
           side: WidgetStatePropertyAll(BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
         ),
       ),
       switchTheme: SwitchThemeData(
@@ -130,19 +131,23 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.contains(WidgetState.selected) ? onSurface : muted)),
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: gold,
+        activeTrackColor: amberVivid,
         inactiveTrackColor: dark ? const Color(0xFF2A3A34) : const Color(0xFFE3DCCB),
-        thumbColor: gold,
-        overlayColor: gold.withValues(alpha: .16),
+        thumbColor: amberVivid,
+        overlayColor: amberVivid.withValues(alpha: .16),
         trackHeight: 5,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: tealDeep,
         contentTextStyle: const TextStyle(color: Colors.white),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: gold),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: amberVivid),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), // کپسولی
+        side: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7)),
+      ),
     );
   }
 
@@ -151,14 +156,14 @@ class AppTheme {
   static LinearGradient hero(ColorScheme s) => const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [tealDeep, teal, lagoon, gold],
+        colors: [tealDeep, teal, lagoon, amberVivid],
         stops: [0, .38, .68, 1],
       );
 
   static LinearGradient aurora(ColorScheme s) => const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: [tealDeep, teal, gold, goldLight],
+        colors: [tealDeep, teal, amberVivid, goldLight],
         stops: [0, .45, .82, 1],
       );
 }

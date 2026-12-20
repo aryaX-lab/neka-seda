@@ -188,17 +188,17 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
             Directionality(
               textDirection: TextDirection.ltr,
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                IconButton(icon: Icon(Icons.shuffle_rounded, color: player.shuffle ? accent : Colors.white70), onPressed: player.toggleShuffle),
-                IconButton(iconSize: 42, color: Colors.white, icon: const Icon(Icons.skip_previous_rounded), onPressed: player.previous),
+                IconButton(icon: Icon(Icons.shuffle_rounded, color: player.shuffle ? accent : Colors.white70), onPressed: () { Haptics.selection(); player.toggleShuffle(); }),
+                IconButton(iconSize: 42, color: Colors.white, icon: const Icon(Icons.skip_previous_rounded), onPressed: () { Haptics.medium(); player.previous(); }),
                 Container(
                   width: 80, height: 80,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: accent, boxShadow: [BoxShadow(color: accent.withValues(alpha: .5), blurRadius: 24, offset: const Offset(0, 6))]),
                   child: player.isBuffering
                       ? const Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
-                      : IconButton(iconSize: 46, color: AppTheme.tealDeep, icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded), onPressed: player.playPause),
+                      : IconButton(iconSize: 46, color: AppTheme.tealDeep, icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded), onPressed: () { Haptics.medium(); player.playPause(); }),
                 ),
-                IconButton(iconSize: 42, color: Colors.white, icon: const Icon(Icons.skip_next_rounded), onPressed: player.next),
-                IconButton(icon: Icon(repIcon, color: repColor), onPressed: player.cycleRepeat),
+                IconButton(iconSize: 42, color: Colors.white, icon: const Icon(Icons.skip_next_rounded), onPressed: () { Haptics.medium(); player.next(); }),
+                IconButton(icon: Icon(repIcon, color: repColor), onPressed: () { Haptics.selection(); player.cycleRepeat(); }),
               ]),
             ),
             const SizedBox(height: 16),

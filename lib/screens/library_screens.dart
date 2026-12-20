@@ -134,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
               final color = _genreColors[e.key] ?? AppTheme.gold;
               final count = catalog.byGenre(e.key).length;
               return GestureDetector(
-                onTap: () => Navigator.pushNamed(context, '/genre', arguments: e.key),
+                onTap: () { Haptics.selection(); Navigator.pushNamed(context, '/genre', arguments: e.key); },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
@@ -186,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ]));
 
   Widget _headerAction({required IconData icon, required VoidCallback onTap, int badge = 0}) => Stack(alignment: Alignment.center, children: [
-        IconButton(icon: Icon(icon, color: AppTheme.gold), onPressed: onTap),
+        IconButton(icon: Icon(icon, color: AppTheme.amberVivid), onPressed: () { Haptics.selection(); onTap(); }),
         if (badge > 0)
           Positioned(
             top: 8, right: 8,
@@ -203,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: color.withValues(alpha: .14), border: Border.all(color: color.withValues(alpha: .4))),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), color: color.withValues(alpha: .14), border: Border.all(color: color.withValues(alpha: .4))),
             child: Column(children: [
               Icon(icon, color: color, size: 26),
               const SizedBox(height: 6),
