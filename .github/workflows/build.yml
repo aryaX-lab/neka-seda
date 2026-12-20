@@ -19,7 +19,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           cd assets
           if [ -f splash_src.mp4 ]; then
-            ffmpeg -y -i splash_src.mp4 -t 10 -vf "scale=720:-2,fps=30" -c:v libx264 -profile:v high -level 4.0 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k splash.mp4
+            ffmpeg -y -i splash_src.mp4 -t 10 -vf "scale=720:-2:force_original_aspect_ratio=decrease,fps=30,format=yuv420p" -c:v libx264 -profile:v high -level 4.0 -pix_fmt yuv420p -g 30 -keyint_min 30 -force_key_frames "expr:gte(t,n_forced*1)" -movflags +faststart -c:a aac -b:a 128k -ar 44100 splash.mp4
           elif [ -f splash.mp4 ]; then
             ffmpeg -y -i splash.mp4 -t 10 -vf "scale=720:-2,fps=30" -c:v libx264 -profile:v high -level 4.0 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k tmp.mp4 && mv tmp.mp4 splash.mp4
           else

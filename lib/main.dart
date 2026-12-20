@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:fvp/fvp.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:dynamic_color/dynamic_color.dart';
@@ -23,6 +24,7 @@ final Completer<NekaSedaAudioHandler> bootCompleter = Completer<NekaSedaAudioHan
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerWith();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     systemNavigationBarColor: Colors.transparent,

@@ -1,4 +1,3 @@
-// lib/screens/splash_screen.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,27 +27,31 @@ class _SplashScreenState extends State<SplashScreen> {
     try {
       await rootBundle.load('assets/splash.mp4');
       final c = VideoPlayerController.asset('assets/splash.mp4');
-      await c.initialize().timeout(const Duration(seconds: 6));
+      await c.initialize().timeout(const Duration(seconds: 8));
       if (c.value.size.width <= 0 || c.value.size.height <= 0) {
         c.dispose();
         return;
       }
       c.addListener(_watch);
       await c.setLooping(true);
-      await c.setVolume(1.0);
+      await c.setVolume(1.0); // صدا روشن
       await c.play();
       if (!mounted) {
         c.dispose();
         return;
       }
       setState(() => _video = c);
-    } catch (_) {}
+    } catch (_) {
+      // ویدیو نیست/خرابه → لوگو
+      if (mounted) setState(() => _videoHealthy = false);
+    }
   }
 
   void _watch() {
     final c = _video;
     if (c == null || !mounted) return;
-    final advancing = c.value.isInitialized && c.value.position > const Duration(milliseconds: 120);
+    // فقط وقتی واقعاً فریم جلو رفت، ویدیو رو نشون بده (جلوگیری از بافت خالی/طوسی)
+    final advancing = c.value.isInitialized && c.value.position > const Duration(milliseconds: 100);
     if (advancing && !_videoHealthy) setState(() => _videoHealthy = true);
   }
 
@@ -65,47 +68,42 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       backgroundColor: AppTheme.bg,
       body: Stack(fit: StackFit.expand, children: [
+        // پایهٔ برند (همیشه) — فلاش خاکستری نده
         DecoratedBox(decoration: BoxDecoration(gradient: AppTheme.aurora(Theme.of(context).colorScheme))),
+        // ویدیو فول‌اسکرین، فقط وقتی سالمه
         if (_videoHealthy && v != null && v.value.isInitialized)
-          Opacity(
-            opacity: .55,
-            child: SizedBox.expand(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(width: v.value.size.width, height: v.value.size.height, child: VideoPlayer(v)),
-              ),
+          Center(
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width,
+              height: MediaQuery.of(context).size.width / v.value.aspectRatio,
+              child: VideoPlayer(v),
             ),
           ),
-        DecoratedBox(decoration: BoxDecoration(color: AppTheme.scrim.withValues(alpha: .55))),
-        Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(38),
-                boxShadow: [BoxShadow(color: AppTheme.gold.withValues(alpha: .45), blurRadius: 56, spreadRadius: 4)],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(38),
-                child: Image.asset('assets/icon.png', width: 172, height: 172),
-              ),
-            ).animate().scale(duration: 700.ms, curve: Curves.easeOutBack),
-            const SizedBox(height: 22),
-            Text('نکا صدا', style: GoogleFonts.lalezar(fontSize: 38, color: AppTheme.gold))
-                .animate().fadeIn(delay: 220.ms, duration: 480.ms).slideY(begin: .25, end: 0),
-            const SizedBox(height: 6),
-            Text(AppConstants.slogan1,
-                style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(AppConstants.slogan2, style: TextStyle(color: AppTheme.cream.withValues(alpha: .9), fontSize: 12.5)),
-            const SizedBox(height: 28),
-            SizedBox(
-              width: 120,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: const LinearProgressIndicator(minHeight: 3, backgroundColor: Colors.white24, color: AppTheme.gold),
-              ),
+        // کپشن برند پایین (روی ویدیو)
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (!_videoHealthy) ...[
+                  Container(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(34),
+                      boxShadow: [BoxShadow(color: AppTheme.gold.withValues(alpha: .45), blurRadius: 50, spreadRadius: 4)]),
+                    child: ClipRRect(borderRadius: BorderRadius.circular(34), child: Image.asset('assets/icon.png', width: 150, height: 150)),
+                  ).animate().scale(duration: 650.ms, curve: Curves.easeOutBack),
+                  const SizedBox(height: 18),
+                ],
+                Text('نکا صدا', style: GoogleFonts.lalezar(fontSize: 34, color: AppTheme.gold))
+                    .animate().fadeIn(delay: 200.ms, duration: 480.ms),
+                const SizedBox(height: 4),
+                Text(AppConstants.slogan2, style: TextStyle(color: AppTheme.cream.withValues(alpha: .9), fontSize: 13)),
+                const SizedBox(height: 18),
+                SizedBox(width: 120, child: ClipRRect(borderRadius: BorderRadius.circular(8),
+                  child: const LinearProgressIndicator(minHeight: 3, backgroundColor: Colors.white24, color: AppTheme.gold))),
+              ]),
             ),
-          ]),
+          ),
         ),
       ]),
     );
