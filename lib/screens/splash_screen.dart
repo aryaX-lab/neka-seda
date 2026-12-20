@@ -1,9 +1,7 @@
-import 'dart:async';
+// lib/screens/splash_screen.dart — کامل جایگزین کن
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:video_player/video_player.dart';
 import '../theme/app_theme.dart';
 import '../utils/constants.dart';
 
@@ -13,99 +11,186 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  VideoPlayerController? _video;
-  bool _videoHealthy = false;
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _spinController;
+  late final AnimationController _pulseController;
 
   @override
   void initState() {
     super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      await rootBundle.load('assets/splash.mp4');
-      final c = VideoPlayerController.asset('assets/splash.mp4');
-      await c.initialize().timeout(const Duration(seconds: 8));
-      if (c.value.size.width <= 0 || c.value.size.height <= 0) {
-        c.dispose();
-        return;
-      }
-      c.addListener(_watch);
-      await c.setLooping(true);
-      await c.setVolume(1.0); // صدا روشن
-      await c.play();
-      if (!mounted) {
-        c.dispose();
-        return;
-      }
-      setState(() => _video = c);
-    } catch (_) {
-      // ویدیو نیست/خرابه → لوگو
-      if (mounted) setState(() => _videoHealthy = false);
-    }
-  }
-
-  void _watch() {
-    final c = _video;
-    if (c == null || !mounted) return;
-    // فقط وقتی واقعاً فریم جلو رفت، ویدیو رو نشون بده (جلوگیری از بافت خالی/طوسی)
-    final advancing = c.value.isInitialized && c.value.position > const Duration(milliseconds: 100);
-    if (advancing && !_videoHealthy) setState(() => _videoHealthy = true);
+    _spinController = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
+    _pulseController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
+    
+    // بعد از ۳ ثانیه، به صفحه اصلی برو
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) Navigator.of(context).pushReplacementNamed('/');
+    });
   }
 
   @override
   void dispose() {
-    _video?.removeListener(_watch);
-    _video?.dispose();
+    _spinController.dispose();
+    _pulseController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final v = _video;
     return Scaffold(
       backgroundColor: AppTheme.bg,
-      body: Stack(fit: StackFit.expand, children: [
-        // پایهٔ برند (همیشه) — فلاش خاکستری نده
-        DecoratedBox(decoration: BoxDecoration(gradient: AppTheme.aurora(Theme.of(context).colorScheme))),
-        // ویدیو فول‌اسکرین، فقط وقتی سالمه
-        if (_videoHealthy && v != null && v.value.isInitialized)
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // پس‌زمینه گرادیان
+          DecoratedBox(
+            decoration: BoxDecoration(gradient: AppTheme.aurora(Theme.of(context).colorScheme)),
+          ),
+          
+          // ذرات شناور (particles)
+          ...List.generate(20, (i) {
+            final random = math.Random(i);
+            return Positioned(
+              left: random.nextDouble() * MediaQuery.of(context).size.width,
+              top: random.nextDouble() * MediaQuery.of(context).size.height,
+              child: Container(
+                width: random.nextDouble() * 4 + 2,
+                height: random.nextDouble() * 4 + 2,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.gold.withValues(alpha: random.nextDouble() * 0.5 + 0.2),
+                ),
+              ).animate(
+                onPlay: (controller) => controller.repeat(),
+              ).moveY(
+                begin: 0,
+                end: -100,
+                duration: Duration(milliseconds: 3000 + random.nextInt(2000)),
+                curve: Curves.easeInOut,
+              ).fadeIn(duration: 500.ms).fadeOut(duration: 500.ms),
+            );
+          }),
+
+          // محتوای اصلی
           Center(
-            child: SizedBox(
-              width: MediaQuery.of(context).size.width,
-              height: MediaQuery.of(context).size.width / v.value.aspectRatio,
-              child: VideoPlayer(v),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // لوگو با چرخش و درخشش
+                AnimatedBuilder(
+                  animation: _spinController,
+                  builder: (context, child) {
+                    return Transform.rotate(
+                      angle: _spinController.value * 2 * math.pi,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.gold.withValues(alpha: 0.6),
+                              blurRadius: 60,
+                              spreadRadius: 10,
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/icon.png',
+                            width: 180,
+                            height: 180,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ).animate().scale(duration: 800.ms, curve: Curves.easeOutBack),
+
+                const SizedBox(height: 32),
+
+                // عنوان با pulse
+                AnimatedBuilder(
+                  animation: _pulseController,
+                  builder: (context, child) {
+                    return Opacity(
+                      opacity: 0.7 + (_pulseController.value * 0.3),
+                      child: child,
+                    );
+                  },
+                  child: Text(
+                    'نکا صدا',
+                    style: TextStyle(
+                      fontFamily: 'Lalezar',
+                      fontSize: 42,
+                      color: AppTheme.gold,
+                      shadows: [
+                        Shadow(
+                          color: AppTheme.gold.withValues(alpha: 0.5),
+                          blurRadius: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                ).animate().fadeIn(delay: 300.ms, duration: 600.ms),
+
+                const SizedBox(height: 12),
+
+                // شعار
+                Text(
+                  AppConstants.slogan1,
+                  style: TextStyle(
+                    fontFamily: 'Vazirmatn',
+                    fontSize: 16,
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ).animate().fadeIn(delay: 500.ms, duration: 600.ms),
+
+                const SizedBox(height: 8),
+
+                Text(
+                  AppConstants.slogan2,
+                  style: TextStyle(
+                    fontFamily: 'Vazirmatn',
+                    fontSize: 13,
+                    color: AppTheme.cream.withValues(alpha: 0.8),
+                  ),
+                ).animate().fadeIn(delay: 700.ms, duration: 600.ms),
+
+                const SizedBox(height: 40),
+
+                // نوار پیشرفت
+                SizedBox(
+                  width: 140,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: LinearProgressIndicator(
+                      minHeight: 4,
+                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.gold),
+                    ),
+                  ),
+                ).animate().fadeIn(delay: 900.ms, duration: 600.ms),
+              ],
             ),
           ),
-        // کپشن برند پایین (روی ویدیو)
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 28),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (!_videoHealthy) ...[
-                  Container(
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(34),
-                      boxShadow: [BoxShadow(color: AppTheme.gold.withValues(alpha: .45), blurRadius: 50, spreadRadius: 4)]),
-                    child: ClipRRect(borderRadius: BorderRadius.circular(34), child: Image.asset('assets/icon.png', width: 150, height: 150)),
-                  ).animate().scale(duration: 650.ms, curve: Curves.easeOutBack),
-                  const SizedBox(height: 18),
-                ],
-                Text('نکا صدا', style: GoogleFonts.lalezar(fontSize: 34, color: AppTheme.gold))
-                    .animate().fadeIn(delay: 200.ms, duration: 480.ms),
-                const SizedBox(height: 4),
-                Text(AppConstants.slogan2, style: TextStyle(color: AppTheme.cream.withValues(alpha: .9), fontSize: 13)),
-                const SizedBox(height: 18),
-                SizedBox(width: 120, child: ClipRRect(borderRadius: BorderRadius.circular(8),
-                  child: const LinearProgressIndicator(minHeight: 3, backgroundColor: Colors.white24, color: AppTheme.gold))),
-              ]),
+
+          // نسخه پایین صفحه
+          Positioned(
+            bottom: 40,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Text(
+                'نسخه ${AppConstants.appVersion}',
+                style: TextStyle(
+                  fontFamily: 'Vazirmatn',
+                  fontSize: 12,
+                  color: Colors.white.withValues(alpha: 0.5),
+                ),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

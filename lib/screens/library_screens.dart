@@ -239,6 +239,7 @@ class ArtistsScreen extends StatelessWidget {
                       child: ListTile(
                         leading: CoverImage(url: a.absolutePhotoUrl(catalog.baseUrl), size: 56, radius: 28),
                         title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+                        subtitle: Text('${catalog.archiveOf(a.id)?.songs.length ?? 0} آهنگ', style: TextStyle(fontSize: 12, color: AppTheme.cream)),
                         trailing: const Icon(Icons.chevron_left_rounded),
                         onTap: () => Navigator.pushNamed(context, '/artist_details', arguments: a.id),
                       ),
