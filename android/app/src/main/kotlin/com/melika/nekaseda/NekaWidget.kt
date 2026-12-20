@@ -1,48 +1,59 @@
 package com.melika.nekaseda
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
+import android.content.SharedPreferences
+import android.view.View
 import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetPlugin
 
 class NekaWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
-        ids.forEach { update(context, mgr, it) }
-    }
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        val a = intent.action ?: return
-        if (a == ACTION_PLAY || a == ACTION_NEXT || a == ACTION_PREV) {
-            MediaControl.send(context, a)
-            updateAll(context)
-        }
-    }
     companion object {
         const val ACTION_PLAY = "com.melika.nekaseda.PLAY"
         const val ACTION_NEXT = "com.melika.nekaseda.NEXT"
         const val ACTION_PREV = "com.melika.nekaseda.PREV"
-        fun updateAll(context: Context) {
-            val mgr = AppWidgetManager.getInstance(context)
-            val ids = mgr.getAppWidgetIds(ComponentName(context, NekaWidget::class.java))
-            ids.forEach { update(context, mgr, it) }
+    }
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        for (appWidgetId in appWidgetIds) {
+            updateAppWidget(context, appWidgetManager, appWidgetId)
         }
-        private fun pi(context: Context, action: String): PendingIntent {
-            val i = Intent(context, NekaWidget::class.java).setAction(action)
-            return PendingIntent.getBroadcast(context, action.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        }
-        private fun update(context: Context, mgr: AppWidgetManager, id: Int) {
-            val p = context.getSharedPreferences("neka_bridge", Context.MODE_PRIVATE)
-            val v = RemoteViews(context.packageName, R.layout.widget_neka)
-            v.setTextViewText(R.id.w_title, p.getString("title", "نکا صدا"))
-            v.setTextViewText(R.id.w_artist, p.getString("artist", ""))
-            v.setImageViewResource(R.id.w_play, if (p.getBoolean("playing", false)) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
-            v.setOnClickPendingIntent(R.id.w_play, pi(context, ACTION_PLAY))
-            v.setOnClickPendingIntent(R.id.w_next, pi(context, ACTION_NEXT))
-            v.setOnClickPendingIntent(R.id.w_prev, pi(context, ACTION_PREV))
-            mgr.updateAppWidget(id, v)
+    }
+
+    private fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+        val prefs = HomeWidgetPlugin.getData(context)
+        val views = RemoteViews(context.packageName, R.layout.neka_widget)
+
+        val title = prefs.getString("title", "نکا صدا") ?: "نکا صدا"
+        val artist = prefs.getString("artist", "") ?: ""
+        val isPlaying = prefs.getBoolean("isPlaying", false)
+
+        views.setTextViewText(R.id.widget_title, title)
+        views.setTextViewText(R.id.widget_artist, artist)
+        views.setImageViewResource(R.id.widget_play_pause, if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+
+        val playIntent = android.content.Intent(context, NekaWidget::class.java).apply { action = ACTION_PLAY }
+        val nextIntent = android.content.Intent(context, NekaWidget::class.java).apply { action = ACTION_NEXT }
+        val prevIntent = android.content.Intent(context, NekaWidget::class.java).apply { action = ACTION_PREV }
+
+        val playPending = android.app.PendingIntent.getBroadcast(context, 0, playIntent, android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+        val nextPending = android.app.PendingIntent.getBroadcast(context, 1, nextIntent, android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+        val prevPending = android.app.PendingIntent.getBroadcast(context, 2, prevIntent, android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+
+        views.setOnClickPendingIntent(R.id.widget_play_pause, playPending)
+        views.setOnClickPendingIntent(R.id.widget_next, nextPending)
+        views.setOnClickPendingIntent(R.id.widget_prev, prevPending)
+
+        appWidgetManager.updateAppWidget(appWidgetId, views)
+    }
+
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_PLAY -> MediaControl.send(context, ACTION_PLAY)
+            ACTION_NEXT -> MediaControl.send(context, ACTION_NEXT)
+            ACTION_PREV -> MediaControl.send(context, ACTION_PREV)
         }
     }
 }

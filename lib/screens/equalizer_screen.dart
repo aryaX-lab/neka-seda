@@ -167,7 +167,7 @@ class _EqualizerScreenState extends State<EqualizerScreen> {
                   context.read<PlayerProvider>().setAutoEq(v);
                   Haptics.selection();
                 },
-                activeColor: AppTheme.amberVivid,
+                activeThumbColor: AppTheme.amberVivid,
               ),
             ]),
           ),

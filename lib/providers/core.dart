@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
+// ignore: unused_import
+import 'package:home_widget/home_widget.dart';
 import 'package:hive/hive.dart';
 import '../models/artist.dart';
 import '../models/artist_archive.dart';
@@ -166,4 +168,5 @@ void applyAutoEq(String? genre) {
   Future<void> removeAt(int i) async { await _h?.removeFromQueue(i); notifyListeners(); }
   void setSleep(int m) { _h?.setSleepTimer(m); notifyListeners(); }
   void cancelSleep() { _h?.cancelSleepTimer(); notifyListeners(); }
-}
+
+  }
