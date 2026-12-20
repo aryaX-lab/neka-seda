@@ -169,4 +169,5 @@ void applyAutoEq(String? genre) {
   void setSleep(int m) { _h?.setSleepTimer(m); notifyListeners(); }
   void cancelSleep() { _h?.cancelSleepTimer(); notifyListeners(); }
 
+  
   }

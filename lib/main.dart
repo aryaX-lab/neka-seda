@@ -14,6 +14,7 @@ import 'screens/player_screens.dart';
 import 'screens/stats_screen.dart';
 import 'screens/library_pro.dart';
 import 'screens/equalizer_screen.dart';
+import 'screens/wrapped_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/utility_screens.dart';
 import 'services/core.dart';
@@ -130,6 +131,7 @@ class NekaSedaApp extends StatelessWidget {
               '/downloads': (_) => const DownloadsScreen(),
               '/stats': (_) => const StatsProScreen(),
       '/equalizer': (_) => const EqualizerScreen(),
+      '/wrapped': (_) => const WrappedScreen(),
               '/notifications': (_) => const NotificationsScreen(),
               '/settings': (_) => const SettingsScreen(),
               '/driving': (_) => const DrivingModeScreen(),

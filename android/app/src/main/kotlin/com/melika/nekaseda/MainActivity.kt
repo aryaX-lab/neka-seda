@@ -1,3 +1,4 @@
+import es.antonborri.home_widget.HomeWidgetPlugin
 package com.melika.nekaseda
 
 import io.flutter.embedding.android.FlutterActivity
