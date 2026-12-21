@@ -127,6 +127,7 @@ class PlayerProvider extends ChangeNotifier {
     final ok = await _h!.playSongs(s, i, baseUrl);
     if (ok) { _lib?.addHistory(s[i.clamp(0, s.length - 1)]); _error = null; } else { _error = 'این آهنگ موقتاً در دسترس نیست.'; }
     notifyListeners();
+    _updateWidget();
   }
   void setEqualizerBands(List<double> bands) {
   _equalizerBands = bands;
@@ -170,4 +171,14 @@ void applyAutoEq(String? genre) {
   void cancelSleep() { _h?.cancelSleepTimer(); notifyListeners(); }
 
   
+  
+  Future<void> _updateWidget() async {
+    final song = currentSong;
+    try {
+      await HomeWidget.saveWidgetData<String>('title', song?.title ?? 'نکا صدا');
+      await HomeWidget.saveWidgetData<String>('artist', song?.artist ?? '');
+      await HomeWidget.saveWidgetData<bool>('isPlaying', isPlaying);
+      await HomeWidget.updateWidget(androidName: 'NekaWidget');
+    } catch (_) {}
   }
+}

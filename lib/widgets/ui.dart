@@ -299,7 +299,10 @@ class BlurCover extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(fit: StackFit.expand, children: [
       Image.network(url, fit: BoxFit.cover, errorBuilder: (c, e, st) => Container(color: const Color(0xFF0B0F0E))),
-      BackdropFilter(filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40), child: Container(color: Colors.black.withValues(alpha: .55))),
+      BackdropFilter(
+  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+  child: Container(color: Colors.black.withValues(alpha: .55)),
+),
       child,
     ]);
   }

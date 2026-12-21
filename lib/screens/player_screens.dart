@@ -177,7 +177,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
   }
 
   Widget _buildCoverTab(PlayerProvider player, song, url, accent, isFav, status, downloading, cached, left, repIcon, repColor, st, catalog, lib) {
-    final coverSize = math.min(MediaQuery.of(context).size.width - 80, 320.0);
+    final coverSize = math.min(MediaQuery.of(context).size.width - 40, 360.0);
     return ListView(
       controller: _scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -212,28 +212,20 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
         
         // عنوان با Marquee
         SizedBox(
-          height: 32,
-          child: Marquee(
-            text: song.title,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white),
-            scrollAxis: Axis.horizontal,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            blankSpace: 100.0,
-            velocity: 30.0,
-            pauseAfterRound: const Duration(seconds: 2),
-            startPadding: 10.0,
-            accelerationDuration: const Duration(seconds: 1),
-            accelerationCurve: Curves.linear,
-            decelerationDuration: const Duration(milliseconds: 500),
-            decelerationCurve: Curves.easeOut,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(song.artist, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 16)),
-        const SizedBox(height: 16),
+  height: 32,
+  child: Marquee(
+    text: '${song.title}  •  ${song.artist}',
+    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+    scrollAxis: Axis.horizontal,
+    blankSpace: 80.0,
+    velocity: 25.0,
+    pauseAfterRound: const Duration(seconds: 2),
+  ),
+),
+const SizedBox(height: 16),
         
         // ویژوالایزر
-        if (st.visualizer) Visualizer(active: player.isPlaying, color: accent, height: 50, waveform: _wave),
+        if (st.visualizer) RepaintBoundary(child: Visualizer(active: player.isPlaying, color: accent, height: 50, waveform: _wave)),
         Align(
           alignment: Alignment.center,
           child: TextButton.icon(

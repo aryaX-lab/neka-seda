@@ -94,7 +94,8 @@ class _EqualizerScreenState extends State<EqualizerScreen> {
                 final name = _presets.keys.elementAt(i);
                 final isSelected = name == _currentPreset;
                 return FilterChip(
-                  label: Text(name, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  label: Text(name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 8),
                   selected: isSelected,
                   onSelected: (v) => _applyPreset(name),
                   selectedColor: AppTheme.amberVivid,
@@ -130,17 +131,17 @@ class _EqualizerScreenState extends State<EqualizerScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: const [
-                Text('32', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('64', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('125', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('250', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('500', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('1K', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('2K', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('4K', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('8K', style: TextStyle(fontSize: 10, color: Colors.white54)),
-                Text('16K', style: TextStyle(fontSize: 10, color: Colors.white54)),
-              ],
+              Text('16K', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('8K', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('4K', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('2K', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('1K', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('500', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('250', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('125', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('64', style: TextStyle(fontSize: 10, color: Colors.white54)),
+              Text('32', style: TextStyle(fontSize: 10, color: Colors.white54)),
+             ],
             ),
           ),
           const SizedBox(height: 32),
