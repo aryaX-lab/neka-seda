@@ -15,7 +15,7 @@ import 'screens/stats_screen.dart';
 import 'screens/library_pro.dart';
 import 'screens/equalizer_screen.dart';
 import 'screens/wrapped_screen.dart';
-import 'screens/splash_screen.dart';
+import 'features/splash/splash_screen.dart';
 import 'screens/utility_screens.dart';
 import 'services/core.dart';
 import 'services/hive_init.dart';
