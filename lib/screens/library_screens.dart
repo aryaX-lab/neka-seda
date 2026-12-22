@@ -1,3 +1,4 @@
+import '../utils/formatters.dart';
 // lib/screens/library_screens.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -286,7 +287,7 @@ class _ArtistDetailsScreenState extends State<ArtistDetailsScreen> {
             const SizedBox(height: 12),
             Text(a.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text('${songs.length} آهنگ', style: const TextStyle(fontSize: 13, color: AppTheme.cream)),
+            Text('${FaNum.count(songs.length)} آهنگ', style: const TextStyle(fontSize: 13, color: AppTheme.cream)),
           ])),
         const SizedBox(height: 16),
         if (songs.isNotEmpty)

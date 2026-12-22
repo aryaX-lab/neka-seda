@@ -1,3 +1,4 @@
+import '../utils/formatters.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -82,7 +83,7 @@ class LibraryProScreen extends StatelessWidget {
                           child: const Icon(Icons.queue_music_rounded, color: Colors.white),
                         ),
                         title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-                        subtitle: Text('${p.songs.length} آهنگ'),
+                        subtitle: Text('${FaNum.count(p.songs.length)} آهنگ'),
                         trailing: IconButton(
                           icon: const Icon(Icons.play_circle_fill_rounded, size: 34, color: AppTheme.gold),
                           onPressed: p.songs.isEmpty

@@ -12,30 +12,21 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  
-  # صوت
   just_audio: ^0.10.6
   audio_service: ^0.18.19
   audio_session: ^0.2.0
-  audio_waveforms: ^1.3.0
-  
-  # شبکه و داده
   dio: ^5.8.0
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   cached_network_image: ^4.1.0
   path_provider: ^2.1.5
   shared_preferences: ^2.5.0
-  
-  # UI و انیمیشن
   flutter_animate: ^4.5.2
   fl_chart: ^1.3.0
   marquee: ^2.2.0
   material_color_utilities: ^0.13.0
   dynamic_color: ^2.1.0
   flutter_svg: ^2.6.0
-  
-  # پلتفرم
   home_widget: ^0.11.0
   share_plus: ^13.3.1
   permission_handler: ^13.0.0
@@ -53,13 +44,14 @@ flutter:
   fonts:
     - family: Estedad
       fonts:
-        - asset: assets/fonts/Estedad-Bold.ttf
         - asset: assets/fonts/Estedad-Medium.ttf
           weight: 500
+        - asset: assets/fonts/Estedad-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Estedad-Black.ttf
+          weight: 900
     - family: Vazirmatn
       fonts:
         - asset: assets/fonts/Vazirmatn-Regular.ttf
         - asset: assets/fonts/Vazirmatn-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Estedad-Black.ttf
-          weight: 900

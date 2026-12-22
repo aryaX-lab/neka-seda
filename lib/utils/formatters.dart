@@ -1,3 +1,4 @@
+export '../core/utils/formatters.dart' show FaNum;
 class Formatters {
   static String _pad(int n) => n.toString().padLeft(2, '0');
 

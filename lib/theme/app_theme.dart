@@ -1,75 +1,78 @@
 import 'package:flutter/material.dart';
+import '../core/theme/mazani_colors.dart';
 
 class AppTheme {
-  // پالت زنده‌تر (gold → amber زنده)
-  static const teal = Color(0xFF0E6B5C);
-  static const tealDeep = Color(0xFF06322B);
-  static const tealDark = Color(0xFF083D34);
-  static const gold = Color(0xFFE8B34B);
-  static const amberVivid = Color(0xFFFFB703); // amber زنده‌تر برای اکشن‌ها
-  static const goldLight = Color(0xFFF7DFA5);
-  static const cream = Color(0xFFF5E6C8);
-  static const ember = Color(0xFFD96C4F);
-  static const moss = Color(0xFF7FB069);
-  static const orchid = Color(0xFFB57EDC);
-  static const lagoon = Color(0xFF2E9E8F);
-  static const electric = Color(0xFF2E7CF6);
-  static const success = Color(0xFF3FBF7F);
-  static const warning = Color(0xFFFFB703);
-  static const danger = Color(0xFFE5484D);
-  static const info = Color(0xFF3AA6DD);
-  static const bg = Color(0xFF07100E);
-  static const surface = Color(0xFF0F1A17);
-  static const card = Color(0xFF14211D);
-  static const scrim = Color(0xCC040A09);
+  // نام‌های قدیمی حفظ شدند تا کد فعلی نشکند
+  static const teal      = MazaniColors.forest;
+  static const tealDeep  = MazaniColors.forestDp;
+  static const tealDark  = Color(0xFF064E3B);
+  static const gold      = MazaniColors.gold;
+  static const amberVivid= MazaniColors.goldLt;
+  static const goldLight = Color(0xFFFDE68A);
+  static const cream     = MazaniColors.mist;
+  static const ember     = MazaniColors.shoori;
+  static const moss      = Color(0xFF7FB069);
+  static const orchid    = Color(0xFFB57EDC);
+  static const lagoon    = MazaniColors.caspianLt;
+  static const electric  = MazaniColors.caspian;
+  static const success   = Color(0xFF3FBF7F);
+  static const warning   = MazaniColors.goldLt;
+  static const danger    = Color(0xFFE5484D);
+  static const info      = MazaniColors.caspianLt;
+  static const bg        = MazaniColors.deepNight;
+  static const surface   = MazaniColors.slate;
+  static const card      = MazaniColors.slateLt;
+  static const scrim     = Color(0xCC040A09);
 
   static const chart = [amberVivid, lagoon, ember, moss, orchid, electric, info, warning];
 
   static ThemeData build(ColorScheme scheme, {bool amoled = false}) {
     final dark = scheme.brightness == Brightness.dark;
-    final onSurface = dark ? const Color(0xFFF2F7F5) : const Color(0xFF10201C);
-    final muted = dark ? const Color(0xFFAFC2BB) : const Color(0xFF4C5C57);
+    final onSurface = dark ? MazaniColors.mist : const Color(0xFF0F172A);
+    final muted = dark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
     final cs = ColorScheme.fromSeed(seedColor: teal, brightness: scheme.brightness).copyWith(
       primary: teal,
       onPrimary: Colors.white,
       primaryContainer: tealDark,
       onPrimaryContainer: goldLight,
-      secondary: amberVivid, // amber زنده به‌جای gold
+      secondary: gold,
       onSecondary: const Color(0xFF1A1206),
       secondaryContainer: goldLight,
       onSecondaryContainer: const Color(0xFF1A1206),
       tertiary: lagoon,
       error: danger,
-      surface: amoled ? Colors.black : (dark ? surface : const Color(0xFFF7F4EC)),
+      surface: amoled ? Colors.black : (dark ? surface : MazaniColors.mist),
       onSurface: onSurface,
       onSurfaceVariant: muted,
       surfaceContainerHighest: amoled ? const Color(0xFF101010) : (dark ? card : Colors.white),
-      outlineVariant: dark ? const Color(0xFF24352F) : const Color(0xFFDDD6C6),
+      outlineVariant: dark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
     );
 
     final base = ThemeData(useMaterial3: true, colorScheme: cs);
+    const display = 'Estedad';
+    const body = 'Vazirmatn';
     final tt = base.textTheme.copyWith(
-      displaySmall: TextStyle(fontFamily: 'Lalezar', fontSize: 44, height: 1.12, color: onSurface), // scale بزرگ‌تر
-      headlineMedium: TextStyle(fontFamily: 'Lalezar', fontSize: 32, color: onSurface),
-      headlineSmall: TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: onSurface),
-      titleLarge: TextStyle(fontFamily: 'Vazirmatn', fontSize: 22, fontWeight: FontWeight.w900, color: onSurface), // وزن متضاد
-      titleMedium: TextStyle(fontFamily: 'Vazirmatn', fontSize: 17, fontWeight: FontWeight.w700, color: onSurface),
-      bodyLarge: TextStyle(fontFamily: 'Vazirmatn', fontSize: 15.5, color: onSurface),
-      bodyMedium: TextStyle(fontFamily: 'Vazirmatn', fontSize: 14, color: onSurface),
-      bodySmall: TextStyle(fontFamily: 'Vazirmatn', fontSize: 12.5, color: muted),
-      labelLarge: TextStyle(fontFamily: 'Vazirmatn', fontSize: 14, fontWeight: FontWeight.w800, color: onSurface),
+      displaySmall:  TextStyle(fontFamily: display, fontSize: 44, height: 1.12, fontWeight: FontWeight.w900, color: onSurface),
+      headlineMedium:TextStyle(fontFamily: display, fontSize: 32, fontWeight: FontWeight.w700, color: onSurface),
+      headlineSmall: TextStyle(fontFamily: display, fontSize: 26, fontWeight: FontWeight.w700, color: onSurface),
+      titleLarge:    TextStyle(fontFamily: body, fontSize: 22, fontWeight: FontWeight.w900, color: onSurface),
+      titleMedium:   TextStyle(fontFamily: body, fontSize: 17, fontWeight: FontWeight.w700, color: onSurface),
+      bodyLarge:     TextStyle(fontFamily: body, fontSize: 15.5, color: onSurface),
+      bodyMedium:    TextStyle(fontFamily: body, fontSize: 14, color: onSurface),
+      bodySmall:     TextStyle(fontFamily: body, fontSize: 12.5, color: muted),
+      labelLarge:    TextStyle(fontFamily: body, fontSize: 14, fontWeight: FontWeight.w800, color: onSurface),
     );
 
     return base.copyWith(
       textTheme: tt,
-      scaffoldBackgroundColor: amoled ? Colors.black : (dark ? bg : const Color(0xFFF7F4EC)),
+      scaffoldBackgroundColor: amoled ? Colors.black : (dark ? bg : MazaniColors.mist),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         iconTheme: const IconThemeData(color: amberVivid),
         actionsIconTheme: const IconThemeData(color: amberVivid),
-        titleTextStyle: TextStyle(fontFamily: 'Lalezar', fontSize: 27, color: amberVivid),
+        titleTextStyle: const TextStyle(fontFamily: display, fontSize: 27, fontWeight: FontWeight.w700, color: amberVivid),
       ),
       listTileTheme: ListTileThemeData(
         textColor: onSurface,
@@ -77,61 +80,61 @@ class AppTheme {
         titleTextStyle: tt.titleMedium,
         subtitleTextStyle: tt.bodyMedium?.copyWith(color: muted),
       ),
-      dividerColor: dark ? const Color(0xFF22322C) : const Color(0xFFE2DCCC),
+      dividerColor: dark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
       cardTheme: CardThemeData(
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)), // گردتر
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         color: dark ? card : Colors.white,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: teal,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)), // کپسولی‌تر
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          textStyle: const TextStyle(fontFamily: body, fontWeight: FontWeight.w800),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: amberVivid,
           side: const BorderSide(color: amberVivid, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark ? const Color(0xFF12201C) : Colors.white,
+        fillColor: dark ? const Color(0xFF1E293B) : Colors.white,
         labelStyle: TextStyle(color: muted),
         hintStyle: TextStyle(color: muted),
         prefixIconColor: amberVivid,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: amberVivid, width: 1.8)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide(color: dark ? const Color(0xFF334155) : const Color(0xFFCBD5E1))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide(color: dark ? const Color(0xFF334155) : const Color(0xFFCBD5E1))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: amberVivid, width: 1.8)),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? teal : Colors.transparent),
           foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : onSurface),
-          side: WidgetStatePropertyAll(BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7))),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+          side: WidgetStatePropertyAll(BorderSide(color: dark ? const Color(0xFF334155) : const Color(0xFFCBD5E1))),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : const Color(0xFF9AA8A3)),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? teal : const Color(0xFF33413C)),
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : const Color(0xFF94A3B8)),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? teal : const Color(0xFF334155)),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: amoled ? Colors.black : (dark ? const Color(0xFF0B1614) : Colors.white),
+        backgroundColor: amoled ? Colors.black : (dark ? const Color(0xFF0B1220) : Colors.white),
         indicatorColor: teal,
         elevation: 0,
         iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? Colors.white : muted)),
-        labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.contains(WidgetState.selected) ? onSurface : muted)),
+        labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontFamily: body, fontSize: 12, fontWeight: FontWeight.w700, color: s.contains(WidgetState.selected) ? onSurface : muted)),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: amberVivid,
-        inactiveTrackColor: dark ? const Color(0xFF2A3A34) : const Color(0xFFE3DCCB),
+        inactiveTrackColor: dark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
         thumbColor: amberVivid,
         overlayColor: amberVivid.withValues(alpha: .16),
         trackHeight: 5,
@@ -139,13 +142,13 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: tealDeep,
-        contentTextStyle: const TextStyle(color: Colors.white),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        contentTextStyle: const TextStyle(fontFamily: body, color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: amberVivid),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), // کپسولی
-        side: BorderSide(color: dark ? const Color(0xFF26382F) : const Color(0xFFDED7C7)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        side: BorderSide(color: dark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
       ),
     );
   }
