@@ -16,6 +16,7 @@ class Haptics {
   static void medium() => HapticFeedback.mediumImpact();
   static void heavy() => HapticFeedback.heavyImpact();
   static void selection() => HapticFeedback.selectionClick();
+  static Future<void> playPause() async { await HapticFeedback.mediumImpact(); }
   static void success() => HapticFeedback.vibrate();
 }
 

@@ -19,7 +19,6 @@ jobs:
           flutter-version: '3.50.3'
           channel: 'stable'
       - run: flutter pub get
-      - run: dart run flutter_native_splash:create
       - run: flutter build apk --release
       - name: Rename APK with version
         run: |

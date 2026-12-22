@@ -31,9 +31,15 @@ class _SplashScreenState extends State<SplashScreen> {
               errorBuilder: (c, e, s) => const Icon(Icons.music_note_rounded, size: 120, color: AppTheme.amberVivid),
             ),
             const SizedBox(height: 24),
-            const Text('نکا صدا', style: TextStyle(fontFamily: 'Lalezar', fontSize: 36, color: AppTheme.amberVivid)),
+            const Text(
+              'نکا صدا',
+              style: TextStyle(fontFamily: 'Lalezar', fontSize: 36, color: AppTheme.amberVivid),
+            ),
             const SizedBox(height: 12),
-            const Text('موسیقی مازنی همیشه تو جیبته', style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 14, color: Colors.white70)),
+            const Text(
+              'موسیقی مازنی همیشه تو جیبته',
+              style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 14, color: Colors.white70),
+            ),
             const SizedBox(height: 32),
             SizedBox(
               width: 140,
