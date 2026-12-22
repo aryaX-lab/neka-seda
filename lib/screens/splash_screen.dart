@@ -1,5 +1,5 @@
-// lib/screens/splash_screen.dart — کامل جایگزین کن
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -19,7 +19,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF07100E),
+      backgroundColor: AppTheme.bg,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -28,14 +28,21 @@ class _SplashScreenState extends State<SplashScreen> {
               'assets/icon.png',
               width: 160,
               height: 160,
-              errorBuilder: (c, e, s) => const Icon(Icons.music_note_rounded, size: 120, color: Color(0xFFFFB703)),
+              errorBuilder: (c, e, s) => const Icon(Icons.music_note_rounded, size: 120, color: AppTheme.amberVivid),
             ),
             const SizedBox(height: 24),
-            const Text('نکا صدا', style: TextStyle(fontSize: 36, color: Color(0xFFFFB703), fontWeight: FontWeight.w900)),
+            const Text('نکا صدا', style: TextStyle(fontFamily: 'Lalezar', fontSize: 36, color: AppTheme.amberVivid)),
             const SizedBox(height: 12),
-            const Text('موسیقی مازنی همیشه تو جیبته', style: TextStyle(fontSize: 14, color: Colors.white70)),
+            const Text('موسیقی مازنی همیشه تو جیبته', style: TextStyle(fontFamily: 'Vazirmatn', fontSize: 14, color: Colors.white70)),
             const SizedBox(height: 32),
-            const SizedBox(width: 140, child: LinearProgressIndicator(minHeight: 3, color: Color(0xFFFFB703), backgroundColor: Colors.white24)),
+            SizedBox(
+              width: 140,
+              child: LinearProgressIndicator(
+                minHeight: 3,
+                color: AppTheme.amberVivid,
+                backgroundColor: Colors.white24,
+              ),
+            ),
           ],
         ),
       ),

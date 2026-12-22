@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
-// آیکون‌های برند با استایل ۲۰۲۷ (rounded + duotone-ready)
 class BIcon {
   static const home = Icons.home_rounded;
   static const library = Icons.library_music_rounded;
   static const search = Icons.search_rounded;
   static const downloads = Icons.download_rounded;
   static const stats = Icons.insights_rounded;
-  static const settings = Icons.tune_rounded;          // جایگزین چرخ‌دنده
-  static const driving = Icons.directions_car_rounded; // مدرن‌تر
+  static const settings = Icons.tune_rounded;
+  static const driving = Icons.directions_car_rounded;
   static const notify = Icons.notifications_rounded;
   static const eq = Icons.graphic_eq_rounded;
   static const sleep = Icons.bedtime_rounded;
