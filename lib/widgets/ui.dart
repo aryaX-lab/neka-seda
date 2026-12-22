@@ -184,7 +184,7 @@ class GlobalMiniPlayer extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(26),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30), // blur 30
+            filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [s.primaryContainer.withValues(alpha: .85), s.surfaceContainerHighest.withValues(alpha: .7)]),
@@ -206,6 +206,8 @@ class GlobalMiniPlayer extends StatelessWidget {
                       Expanded(
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Colors.white70)),
                           const SizedBox(height: 4),
                           StreamBuilder<Duration>(
                             stream: player.handler.player.positionStream,
@@ -220,6 +222,13 @@ class GlobalMiniPlayer extends StatelessWidget {
                             },
                           ),
                         ]),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.skip_previous_rounded, size: 24),
+                        onPressed: () {
+                          Haptics.light();
+                          player.previous();
+                        },
                       ),
                       IconButton(
                         icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34),

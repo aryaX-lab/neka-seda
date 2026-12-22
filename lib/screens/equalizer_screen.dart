@@ -93,8 +93,9 @@ class _EqualizerScreenState extends State<EqualizerScreen> {
                 final name = _presets.keys.elementAt(i);
                 final isSelected = name == _currentPreset;
                 return FilterChip(
-                  label: Text(name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  label: Text(name, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 10),
+                  visualDensity: VisualDensity.compact,
                   selected: isSelected,
                   onSelected: (v) => _applyPreset(name),
                   selectedColor: AppTheme.amberVivid,

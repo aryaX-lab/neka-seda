@@ -58,10 +58,15 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
   void _sleepSheet(BuildContext context) {
   final player = context.read<PlayerProvider>();
   showModalBottomSheet(
-    context: context,
-    builder: (ctx) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Padding(padding: EdgeInsets.all(16), child: Text('تایمر خواب', style: TextStyle(fontWeight: FontWeight.w800))),
+  context: context,
+  isScrollControlled: true,
+  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+  builder: (ctx) => SafeArea(
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      const SizedBox(height: 8),
+      Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+      const SizedBox(height: 12),
+      const Padding(padding: EdgeInsets.all(16), child: Text('تایمر خواب', style: TextStyle(fontWeight: FontWeight.w800))),
         ...[10, 20, 30, 45, 60].map((m) => ListTile(
               leading: const Icon(Icons.bedtime_rounded),
               title: Text('$m دقیقه'),
