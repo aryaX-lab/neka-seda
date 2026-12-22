@@ -1,3 +1,4 @@
+import '../core/theme/liquid_glass.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -164,97 +165,58 @@ class SongTile extends StatelessWidget {
 // مینی‌پلیر با Glassmorphism
 class GlobalMiniPlayer extends StatelessWidget {
   const GlobalMiniPlayer({super.key});
-
   @override
   Widget build(BuildContext context) {
     final player = context.watch<PlayerProvider>();
     final song = player.currentSong;
     if (song == null) return const SizedBox.shrink();
     final catalog = context.read<CatalogProvider>();
-    final s = Theme.of(context).colorScheme;
     final dur = player.duration;
     return RepaintBoundary(
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: .4), blurRadius: 20, offset: const Offset(0, 6)),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [s.primaryContainer.withValues(alpha: .85), s.surfaceContainerHighest.withValues(alpha: .7)]),
-                border: Border.all(color: Colors.white.withValues(alpha: .15)),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(26),
-                  onTap: () {
-                    Haptics.medium();
-                    Navigator.of(context).pushNamed('/now_playing');
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: // اضافه کردن دکمه قبلی + زمان + هنرمند
-Row(children: [
-  CoverImage(url: song.absoluteCoverUrl(catalog.baseUrl), size: 48, radius: 14),
-  const SizedBox(width: 12),
-  Expanded(
-    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 2),
-      Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Colors.white70)),
-      const SizedBox(height: 4),
-      StreamBuilder<Duration>(
-        stream: player.handler.player.positionStream,
-        initialData: player.position,
-        builder: (c, snap) {
-          final maxMs = dur.inMilliseconds <= 0 ? 1 : dur.inMilliseconds;
-          final v = (snap.data ?? Duration.zero).inMilliseconds.clamp(0, maxMs).toDouble() / maxMs;
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: v, minHeight: 3, backgroundColor: Colors.black26),
-          );
-        },
-      ),
-    ]),
-  ),
-  IconButton(
-    icon: const Icon(Icons.skip_previous_rounded, size: 24),
-    onPressed: () {
-      Haptics.light();
-      player.previous();
-    },
-  ),
-  IconButton(
-    icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34),
-    onPressed: () {
-      Haptics.playPause();
-      player.playPause();
-    },
-  ),
-  IconButton(
-    icon: const Icon(Icons.skip_next_rounded, size: 28),
-    onPressed: () {
-      Haptics.light();
-      player.next();
-    },
-  ),
-])
+        child: Glass(
+          radius: 26, blur: 24, padding: const EdgeInsets.all(10),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(26),
+              onTap: () { Haptics.medium(); Navigator.of(context).pushNamed('/now_playing'); },
+              child: Row(children: [
+                CoverImage(url: song.absoluteCoverUrl(catalog.baseUrl), size: 48, radius: 14),
+                const SizedBox(width: 12),
+                Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+                  const SizedBox(height: 4),
+                  StreamBuilder<Duration>(
+                    stream: player.handler.player.positionStream,
+                    initialData: player.position,
+                    builder: (c, snap) {
+                      final pos = snap.data ?? Duration.zero;
+                      final maxMs = dur.inMilliseconds <= 0 ? 1 : dur.inMilliseconds;
+                      final v = pos.inMilliseconds.clamp(0, maxMs).toDouble() / maxMs;
+                      return Column(children: [
+                        ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: v, minHeight: 3, backgroundColor: Colors.black26)),
+                        const SizedBox(height: 3),
+                        Directionality(textDirection: TextDirection.ltr, child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                          Text(FaNum.duration(pos), style: const TextStyle(fontSize: 9, color: Colors.white54)),
+                          Text(FaNum.duration(dur), style: const TextStyle(fontSize: 9, color: Colors.white54)),
+                        ])),
+                      ]);
+                    },
                   ),
-                ),
-              ),
+                ])),
+                IconButton(icon: const Icon(Icons.skip_previous_rounded, size: 24), onPressed: () { Haptics.light(); player.previous(); }),
+                IconButton(icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34), onPressed: () { Haptics.medium(); player.playPause(); }),
+                IconButton(icon: const Icon(Icons.skip_next_rounded, size: 28), onPressed: () { Haptics.light(); player.next(); }),
+              ]),
             ),
           ),
         ),
       ),
-    ).animate().slideY(begin: .3, end: 0, curve: Curves.easeOutBack, duration: 380.ms);
+    );
   }
 }
 
