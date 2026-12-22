@@ -200,51 +200,52 @@ class GlobalMiniPlayer extends StatelessWidget {
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(10),
-                    child: Row(children: [
-                      CoverImage(url: song.absoluteCoverUrl(catalog.baseUrl), size: 48, radius: 14),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 2),
-                          Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Colors.white70)),
-                          const SizedBox(height: 4),
-                          StreamBuilder<Duration>(
-                            stream: player.handler.player.positionStream,
-                            initialData: player.position,
-                            builder: (c, snap) {
-                              final maxMs = dur.inMilliseconds <= 0 ? 1 : dur.inMilliseconds;
-                              final v = (snap.data ?? Duration.zero).inMilliseconds.clamp(0, maxMs).toDouble() / maxMs;
-                              return ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(value: v, minHeight: 3, backgroundColor: Colors.black26),
-                              );
-                            },
-                          ),
-                        ]),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.skip_previous_rounded, size: 24),
-                        onPressed: () {
-                          Haptics.light();
-                          player.previous();
-                        },
-                      ),
-                      IconButton(
-                        icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34),
-                        onPressed: () {
-                          Haptics.light();
-                          player.playPause();
-                        },
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.skip_next_rounded, size: 28),
-                        onPressed: () {
-                          Haptics.light();
-                          player.next();
-                        },
-                      ),
-                    ]),
+                    child: // اضافه کردن دکمه قبلی + زمان + هنرمند
+Row(children: [
+  CoverImage(url: song.absoluteCoverUrl(catalog.baseUrl), size: 48, radius: 14),
+  const SizedBox(width: 12),
+  Expanded(
+    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 2),
+      Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Colors.white70)),
+      const SizedBox(height: 4),
+      StreamBuilder<Duration>(
+        stream: player.handler.player.positionStream,
+        initialData: player.position,
+        builder: (c, snap) {
+          final maxMs = dur.inMilliseconds <= 0 ? 1 : dur.inMilliseconds;
+          final v = (snap.data ?? Duration.zero).inMilliseconds.clamp(0, maxMs).toDouble() / maxMs;
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(value: v, minHeight: 3, backgroundColor: Colors.black26),
+          );
+        },
+      ),
+    ]),
+  ),
+  IconButton(
+    icon: const Icon(Icons.skip_previous_rounded, size: 24),
+    onPressed: () {
+      Haptics.light();
+      player.previous();
+    },
+  ),
+  IconButton(
+    icon: Icon(player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 34),
+    onPressed: () {
+      Haptics.playPause();
+      player.playPause();
+    },
+  ),
+  IconButton(
+    icon: const Icon(Icons.skip_next_rounded, size: 28),
+    onPressed: () {
+      Haptics.light();
+      player.next();
+    },
+  ),
+])
                   ),
                 ),
               ),
