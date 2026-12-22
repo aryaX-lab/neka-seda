@@ -1,6 +1,5 @@
 // lib/screens/utility_screens.dart
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../providers/core.dart';
 import '../services/core.dart';
@@ -22,7 +21,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
       index: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('دانلودها', style: GoogleFonts.lalezar(fontSize: 24, color: AppTheme.gold)),
+          title: Text('دانلودها', style: TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: AppTheme.gold)),
           actions: [
             if (items.isNotEmpty)
               IconButton(icon: const Icon(Icons.delete_sweep_rounded), onPressed: () async { await CacheManager.instance.clearAll(); if (mounted) setState(() {}); }),
@@ -71,7 +70,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final items = NotificationCenter.all();
     return Scaffold(
       appBar: AppBar(
-        title: Text('مرکز اعلان‌ها', style: GoogleFonts.lalezar(fontSize: 23, color: AppTheme.gold)),
+        title: Text('مرکز اعلان‌ها', style: TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: AppTheme.gold)),
         actions: [IconButton(icon: const Icon(Icons.delete_sweep_rounded), onPressed: () { NotificationCenter.clear(); setState(() {}); })],
       ),
       body: items.isEmpty
@@ -106,7 +105,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final catalog = context.read<CatalogProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: Text('تنظیمات', style: GoogleFonts.lalezar(fontSize: 24, color: AppTheme.gold))),
+      appBar: AppBar(title: Text('تنظیمات', style: TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: AppTheme.gold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         ListTile(
           leading: const Icon(Icons.refresh_rounded),
@@ -197,12 +196,12 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('درباره نکا صدا', style: GoogleFonts.lalezar(fontSize: 23, color: AppTheme.gold))),
+      appBar: AppBar(title: Text('درباره نکا صدا', style: TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: AppTheme.gold))),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Center(child: Column(children: [
           ClipRRect(borderRadius: BorderRadius.circular(28), child: Image.asset('assets/icon.png', width: 112, height: 112)),
           const SizedBox(height: 14),
-          Text('نکا صدا', style: GoogleFonts.lalezar(fontSize: 34, color: AppTheme.gold)),
+          Text('نکا صدا', style: TextStyle(fontFamily: 'Lalezar', fontSize: 34, color: AppTheme.gold)),
           const SizedBox(height: 4),
           Text('نسخه ${AppConstants.appVersion}', style: const TextStyle(fontSize: 14, color: AppTheme.cream)),
         ])),

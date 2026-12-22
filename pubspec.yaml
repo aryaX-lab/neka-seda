@@ -22,7 +22,6 @@ dependencies:
   shared_preferences: ^2.5.0
   path_provider: ^2.1.5
   cached_network_image: ^4.0.0
-  google_fonts: ^9.0.0
   flutter_animate: ^4.5.2
   dynamic_color: ^2.0.0
   flutter_svg: ^2.6.0
@@ -44,7 +43,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon.png
-    - assets/splash.mp4
 
 flutter_native_splash:
   color: "#07100E"

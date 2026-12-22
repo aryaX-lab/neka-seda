@@ -1,7 +1,6 @@
 // lib/screens/stats_screen.dart
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../models/song.dart';
 import '../providers/core.dart';
@@ -51,7 +50,7 @@ class _StatsProScreenState extends State<StatsProScreen> {
     return AppShell(
       index: 4,
       child: Scaffold(
-        appBar: AppBar(title: Text('آمار من', style: GoogleFonts.lalezar(fontSize: 25, color: AppTheme.gold))),
+        appBar: AppBar(title: Text('آمار من', style: TextStyle(fontFamily: 'Lalezar', fontSize: 25, color: AppTheme.gold))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           Row(children: [
             Expanded(child: _statCard('امروز', Formatters.duration(StatsService.todayMs()), '${StatsService.todayPlays()} پخش', AppTheme.teal)),

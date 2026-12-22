@@ -1,6 +1,5 @@
 // lib/screens/wrapped_screen.dart
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../providers/core.dart';
 import '../services/core.dart';
@@ -27,7 +26,7 @@ class WrappedScreen extends StatelessWidget {
             Center(
               child: Column(
                 children: [
-                  Text('آمار سال ۱۴۰۵', style: GoogleFonts.lalezar(fontSize: 36, color: AppTheme.amberVivid)),
+                  Text('آمار سال ۱۴۰۵', style: TextStyle(fontFamily: 'Lalezar', fontSize: 36, color: AppTheme.amberVivid)),
                   const SizedBox(height: 8),
                   Text('گوش دادن تو به نکا صدا', style: TextStyle(color: Colors.white70, fontSize: 16)),
                 ],
@@ -44,7 +43,7 @@ class WrappedScreen extends StatelessWidget {
             const SizedBox(height: 32),
 
             // برترین آهنگ‌ها
-            Text('برترین آهنگ‌های تو', style: GoogleFonts.lalezar(fontSize: 24, color: AppTheme.amberVivid)),
+            Text('برترین آهنگ‌های تو', style: TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: AppTheme.amberVivid)),
             const SizedBox(height: 16),
             ...topSongs.asMap().entries.map((e) => _TopSongCard(index: e.key + 1, songMap: e.value, catalog: catalog)),
             const SizedBox(height: 32),

@@ -1,7 +1,6 @@
 // lib/screens/library_screens.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../providers/core.dart';
 import '../services/core.dart';
@@ -53,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onRefresh: () => catalog.loadEverything(force: true),
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 24), children: [
           AppBar(
-            title: Text('نکا صدا', style: GoogleFonts.lalezar(fontSize: 26, color: AppTheme.gold)),
+            title: Text('نکا صدا', style: TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: AppTheme.gold)),
             actions: [
               _headerAction(icon: Icons.notifications_none_rounded, badge: unread, onTap: () => Navigator.pushNamed(context, '/notifications')),
               _headerAction(icon: Icons.directions_car_rounded, onTap: () => Navigator.pushNamed(context, '/driving')),
@@ -221,7 +220,7 @@ class ArtistsScreen extends StatelessWidget {
     return AppShell(
       index: 0,
       child: Scaffold(
-        appBar: AppBar(title: Text('هنرمندان', style: GoogleFonts.lalezar(fontSize: 24, color: AppTheme.gold))),
+        appBar: AppBar(title: Text('هنرمندان', style: TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: AppTheme.gold))),
         body: RefreshIndicator(
           onRefresh: () => catalog.loadIndex(force: true),
           child: catalog.artists.isEmpty
@@ -279,7 +278,7 @@ class _ArtistDetailsScreenState extends State<ArtistDetailsScreen> {
     final a = catalog.artistById(widget.artistId);
     final songs = catalog.archiveOf(widget.artistId)?.songs ?? [];
     return Scaffold(
-      appBar: AppBar(title: Text(a?.name ?? 'هنرمند', style: GoogleFonts.lalezar(fontSize: 23, color: AppTheme.gold))),
+      appBar: AppBar(title: Text(a?.name ?? 'هنرمند', style: TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: AppTheme.gold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         if (a != null)
           Center(child: Column(children: [
@@ -318,7 +317,7 @@ class GenreScreen extends StatelessWidget {
     final songs = catalog.byGenre(genreKey);
     final label = AppConstants.genreLabels[genreKey] ?? genreKey;
     return Scaffold(
-      appBar: AppBar(title: Text('سبک: $label', style: GoogleFonts.lalezar(fontSize: 23, color: AppTheme.gold))),
+      appBar: AppBar(title: Text('سبک: $label', style: TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: AppTheme.gold))),
       body: songs.isEmpty
           ? const Center(child: Text('آهنگی در این سبک موجود نیست.'))
           : ListView.builder(padding: const EdgeInsets.symmetric(vertical: 8), itemCount: songs.length, itemBuilder: (c, i) => SongTile(song: songs[i], index: i, queue: songs)),
@@ -361,7 +360,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return AppShell(
       index: 2,
       child: Scaffold(
-        appBar: AppBar(title: Text('جستجو', style: GoogleFonts.lalezar(fontSize: 24, color: AppTheme.gold))),
+        appBar: AppBar(title: Text('جستجو', style: TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: AppTheme.gold))),
         body: Column(children: [
           Padding(
             padding: const EdgeInsets.all(16),

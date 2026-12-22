@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../models/song.dart';
 import '../providers/core.dart';
@@ -41,7 +40,7 @@ class LibraryProScreen extends StatelessWidget {
         length: 3,
         child: Scaffold(
           appBar: AppBar(
-            title: Text('کتابخانه', style: GoogleFonts.lalezar(fontSize: 25, color: AppTheme.gold)),
+            title: Text('کتابخانه', style: TextStyle(fontFamily: 'Lalezar', fontSize: 25, color: AppTheme.gold)),
             bottom: const TabBar(tabs: [Tab(text: 'آهنگ‌ها'), Tab(text: 'علاقه‌مندی‌ها'), Tab(text: 'پلی‌لیست‌ها')]),
           ),
           body: TabBarView(children: [
@@ -213,7 +212,7 @@ class PlaylistManageScreen extends StatelessWidget {
     final songs = p.songs;
     return Scaffold(
       appBar: AppBar(
-        title: Text(p.name, style: GoogleFonts.lalezar(fontSize: 23, color: AppTheme.gold)),
+        title: Text(p.name, style: TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: AppTheme.gold)),
         actions: [
           if (songs.isNotEmpty)
             IconButton(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../providers/core.dart';
 import '../theme/app_theme.dart';
@@ -67,7 +66,7 @@ class _EqualizerScreenState extends State<EqualizerScreen> {
     final s = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text('اکولایزر', style: GoogleFonts.lalezar(fontSize: 24, color: AppTheme.amberVivid)),
+        title: Text('اکولایزر', style: TextStyle(fontFamily: 'Lalezar', fontSize: 24, color: AppTheme.amberVivid)),
         actions: [
           TextButton(
             onPressed: () {

@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:marquee/marquee.dart';
 import 'package:provider/provider.dart';
 import '../providers/core.dart';
@@ -122,7 +121,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> with SingleTickerPr
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('در حال پخش', style: GoogleFonts.lalezar(fontSize: 23, color: Colors.white)),
+        title: Text('در حال پخش', style: TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(
@@ -330,7 +329,7 @@ class QueueScreen extends StatelessWidget {
     final player = context.watch<PlayerProvider>();
     final q = player.queue;
     return Scaffold(
-      appBar: AppBar(title: Text('صف پخش', style: GoogleFonts.lalezar(fontSize: 23, color: AppTheme.amberVivid))),
+      appBar: AppBar(title: Text('صف پخش', style: TextStyle(fontFamily: 'Lalezar', fontSize: 23, color: AppTheme.amberVivid))),
       body: q.isEmpty
           ? const Center(child: Text('صف خالی است.'))
           : ReorderableListView.builder(
@@ -370,7 +369,7 @@ class DrivingModeScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text('حالت رانندگی', style: GoogleFonts.lalezar(fontSize: 26, color: AppTheme.amberVivid)),
+              Text('حالت رانندگی', style: TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: AppTheme.amberVivid)),
               IconButton(iconSize: 32, color: Colors.white70, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(context)),
             ]),
             const SizedBox(height: 12),

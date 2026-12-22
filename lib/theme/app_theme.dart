@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // پالت زنده‌تر (gold → amber زنده)
@@ -50,15 +49,15 @@ class AppTheme {
 
     final base = ThemeData(useMaterial3: true, colorScheme: cs);
     final tt = base.textTheme.copyWith(
-      displaySmall: GoogleFonts.lalezar(fontSize: 44, height: 1.12, color: onSurface), // scale بزرگ‌تر
-      headlineMedium: GoogleFonts.lalezar(fontSize: 32, color: onSurface),
-      headlineSmall: GoogleFonts.lalezar(fontSize: 26, color: onSurface),
-      titleLarge: GoogleFonts.vazirmatn(fontSize: 22, fontWeight: FontWeight.w900, color: onSurface), // وزن متضاد
-      titleMedium: GoogleFonts.vazirmatn(fontSize: 17, fontWeight: FontWeight.w700, color: onSurface),
-      bodyLarge: GoogleFonts.vazirmatn(fontSize: 15.5, color: onSurface),
-      bodyMedium: GoogleFonts.vazirmatn(fontSize: 14, color: onSurface),
-      bodySmall: GoogleFonts.vazirmatn(fontSize: 12.5, color: muted),
-      labelLarge: GoogleFonts.vazirmatn(fontSize: 14, fontWeight: FontWeight.w800, color: onSurface),
+      displaySmall: TextStyle(fontFamily: 'Lalezar', fontSize: 44, height: 1.12, color: onSurface), // scale بزرگ‌تر
+      headlineMedium: TextStyle(fontFamily: 'Lalezar', fontSize: 32, color: onSurface),
+      headlineSmall: TextStyle(fontFamily: 'Lalezar', fontSize: 26, color: onSurface),
+      titleLarge: TextStyle(fontFamily: 'Vazirmatn', fontSize: 22, fontWeight: FontWeight.w900, color: onSurface), // وزن متضاد
+      titleMedium: TextStyle(fontFamily: 'Vazirmatn', fontSize: 17, fontWeight: FontWeight.w700, color: onSurface),
+      bodyLarge: TextStyle(fontFamily: 'Vazirmatn', fontSize: 15.5, color: onSurface),
+      bodyMedium: TextStyle(fontFamily: 'Vazirmatn', fontSize: 14, color: onSurface),
+      bodySmall: TextStyle(fontFamily: 'Vazirmatn', fontSize: 12.5, color: muted),
+      labelLarge: TextStyle(fontFamily: 'Vazirmatn', fontSize: 14, fontWeight: FontWeight.w800, color: onSurface),
     );
 
     return base.copyWith(
@@ -70,7 +69,7 @@ class AppTheme {
         centerTitle: false,
         iconTheme: const IconThemeData(color: amberVivid),
         actionsIconTheme: const IconThemeData(color: amberVivid),
-        titleTextStyle: GoogleFonts.lalezar(fontSize: 27, color: amberVivid),
+        titleTextStyle: TextStyle(fontFamily: 'Lalezar', fontSize: 27, color: amberVivid),
       ),
       listTileTheme: ListTileThemeData(
         textColor: onSurface,
