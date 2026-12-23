@@ -1,0 +1,48 @@
+package com.example.neka_seda
+
+import android.media.audiofx.Equalizer
+import android.media.audiofx.Visualizer
+import android.os.Handler
+import android.os.Looper
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.EventChannel
+
+class MainActivity : FlutterActivity() {
+    private var equalizer: Equalizer? = null
+    private var visualizer: Visualizer? = null
+    private var sink: EventChannel.EventSink? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "neka/eq").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "init" -> { val sid = call.argument<Int>("sessionId") ?: 0
+                    try { equalizer?.release(); equalizer = Equalizer(0, sid); equalizer?.enabled = true; result.success(true) } catch (e: Exception) { result.success(false) } }
+                "setBands" -> { val bands = call.argument<List<Double>>("bands") ?: emptyList()
+                    try { val eq = equalizer; if (eq != null) { val n = eq.numberOfBands.toInt(); for (i in 0 until minOf(n, bands.size)) eq.setBandLevel(i.toShort(), (bands[i] * 100).toInt().toShort()) } result.success(true) } catch (e: Exception) { result.success(false) } }
+                "setEnabled" -> { val en = call.argument<Boolean>("enabled") ?: false
+                    try { equalizer?.enabled = en; result.success(true) } catch (e: Exception) { result.success(false) } }
+                else -> result.notImplemented()
+            }
+        }
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "neka/visualizer").setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(args: Any?, events: EventChannel.EventSink?) {
+                sink = events; val sid = args as? Int ?: 0
+                try {
+                    visualizer?.release(); visualizer = Visualizer(sid)
+                    visualizer?.captureSize = Visualizer.getCaptureSizeRange()[1]
+                    visualizer?.setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
+                        override fun onWaveFormDataCapture(v: Visualizer?, waveform: ByteArray?, samplingRate: Int) { val l = waveform?.map { it.toInt() }; mainHandler.post { sink?.success(l) } }
+                        override fun onFftDataCapture(v: Visualizer?, fft: ByteArray?, samplingRate: Int) { val l = fft?.map { it.toInt() }; mainHandler.post { sink?.success(l) } }
+                    }, Visualizer.getMaxCaptureRate() / 2, true, true)
+                    visualizer?.enabled = true
+                } catch (e: Exception) { mainHandler.post { sink?.success(null) } }
+            }
+            override fun onCancel(args: Any?) { try { visualizer?.release() } catch (e: Exception) {}; visualizer = null; sink = null }
+        })
+    }
+    override fun onDestroy() { try { equalizer?.release(); visualizer?.release() } catch (e: Exception) {}; super.onDestroy() }
+}

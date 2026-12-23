@@ -1,61 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:provider/provider.dart';
-import '../models/song.dart';
-import '../providers/catalog_provider.dart';
-import '../providers/library_provider.dart';
-import '../providers/player_provider.dart';
-import '../services/cache_manager.dart';
-import '../utils/formatters.dart';
-import 'cover_image.dart';
-
+import 'package:flutter/material.dart'; import 'package:provider/provider.dart';
+import '../models/song.dart'; import '../providers/player_provider.dart'; import '../providers/library_provider.dart'; import '../providers/catalog_provider.dart'; import '../providers/settings_provider.dart'; import '../services/cache_manager.dart'; import '../core/theme/app_theme.dart'; import '../core/utils/formatters.dart'; import '../core/utils/haptics.dart'; import 'cover_image.dart';
 class SongTile extends StatelessWidget {
-  final Song song; final int index; final List<Song> queue;
-  const SongTile({super.key, required this.song, this.index = 0, this.queue = const []});
-
-  Future<void> _play(BuildContext context) async {
-    final catalog = context.read<CatalogProvider>();
-    final player = context.read<PlayerProvider>();
-    final list = queue.isEmpty ? <Song>[song] : queue;
-    final i = queue.isEmpty ? 0 : index;
-    await player.playSongs(list, i, catalog.baseUrl);
-    if (!context.mounted) return;
-    final err = player.takeError();
-    if (err != null) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err))); return; }
-    Navigator.of(context).pushNamed('/now_playing');
-  }
-
+  final Song song; final VoidCallback? onTap;
+  const SongTile({super.key,required this.song,this.onTap});
   @override
-  Widget build(BuildContext context) {
-    final lib = context.watch<LibraryProvider>();
-    final catalog = context.read<CatalogProvider>();
-    final player = context.watch<PlayerProvider>();
-    final isFav = lib.isFavorite(song.id);
-    final isCurrent = player.currentSong?.id == song.id;
-    final status = CacheManager.instance.statusOf(song.id);
-    final s = Theme.of(context).colorScheme;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        color: isCurrent ? s.primary.withValues(alpha: 0.12) : s.surfaceContainerHighest.withValues(alpha: 0.4),
-        border: isCurrent ? Border.all(color: s.primary.withValues(alpha: 0.5)) : null,
-      ),
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        leading: CoverImage(url: song.absoluteCoverUrl(catalog.baseUrl), size: 52, radius: 14),
-        title: Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontWeight: FontWeight.w700, color: isCurrent ? s.primary : null)),
-        subtitle: Text('${song.artist} • ${Formatters.duration(song.durationMs)}',
-          maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (status == 'cached') const Icon(Icons.offline_pin, size: 20, color: Colors.greenAccent),
-          IconButton(icon: Icon(isFav ? Icons.favorite : Icons.favorite_border,
-            color: isFav ? Colors.redAccent : null), onPressed: () => lib.toggleFavorite(song)),
-        ]),
-        onTap: () => _play(context),
-      ),
-    ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.06, end: 0);
+  Widget build(BuildContext context){
+    final lib=context.watch<LibraryProvider>(); final cat=context.read<CatalogProvider>(); final st=context.read<SettingsProvider>();
+    final fav=lib.isFavorite(song.id); final cached=CacheManager.instance.statusOf(song.id)=='cached';
+    return ListTile(
+      onTap:onTap??(){ Haptics.light(); context.read<PlayerProvider>().playSongs([song],0,cat.baseUrl); },
+      leading:CoverImage(url:song.absoluteCoverUrl(cat.baseUrl)),
+      title:Text(song.title,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700)),
+      subtitle:Text('${song.artist} • ${FaNum.duration(Duration(milliseconds:song.durationMs))}',maxLines:1,overflow:TextOverflow.ellipsis),
+      trailing:Row(mainAxisSize:MainAxisSize.min,children:[
+        if(cached)const Icon(Icons.offline_pin_rounded,size:18,color:AppTheme.lagoon),
+        IconButton(icon:Icon(fav?Icons.favorite_rounded:Icons.favorite_border_rounded,color:fav?AppTheme.danger:Colors.white54,size:20),onPressed:(){ Haptics.favorite(); lib.toggleFavorite(song,autoCache:st.autoCacheFav,baseUrl:cat.baseUrl); }),
+      ]),
+    );
   }
 }

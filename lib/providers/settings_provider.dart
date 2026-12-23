@@ -1,54 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-import '../services/hive_init.dart';
-import '../utils/constants.dart';
-
+import 'package:flutter/material.dart'; import '../services/hive_init.dart';
 class SettingsProvider extends ChangeNotifier {
-  Box get _box => Hive.box(HiveInit.settingsBox);
-
-  String get baseUrl {
-    final v = _box.get('baseUrl');
-    return (v is String && v.trim().isNotEmpty)
-        ? v.trim()
-        : AppConstants.defaultBaseUrl;
-  }
-
-  String get themeModeName {
-    final v = _box.get('themeMode');
-    return v is String ? v : 'dark';
-  }
-
-  ThemeMode get themeMode {
-    final m = themeModeName;
-    if (m == 'light') return ThemeMode.light;
-    if (m == 'system') return ThemeMode.system;
-    return ThemeMode.dark;
-  }
-
-  bool get isAmoled => _box.get('amoled') == true;
-
-  int get cacheLimitMb {
-    final v = _box.get('cacheLimitMb');
-    return v is int ? v : 500;
-  }
-
-  Future<void> setBaseUrl(String url) async {
-    await _box.put('baseUrl', url.trim());
-    notifyListeners();
-  }
-
-  Future<void> setThemeModeName(String m) async {
-    await _box.put('themeMode', m);
-    notifyListeners();
-  }
-
-  Future<void> setAmoled(bool v) async {
-    await _box.put('amoled', v);
-    notifyListeners();
-  }
-
-  Future<void> setCacheLimitMb(int v) async {
-    await _box.put('cacheLimitMb', v);
-    notifyListeners();
-  }
+  ThemeMode themeMode=ThemeMode.dark; bool amoled=false,visualizer=true,autoCacheFav=false,autoEq=false,crossfade=false;
+  List<double> eqBands=List.filled(10,0); int cacheCapMb=500;
+  SettingsProvider(){ final b=HiveInit.settings; themeMode=ThemeMode.values[(b.get('themeMode',defaultValue:2) as int)]; amoled=b.get('amoled',defaultValue:false) as bool; visualizer=b.get('visualizer',defaultValue:true) as bool; autoCacheFav=b.get('autoCacheFav',defaultValue:false) as bool; autoEq=b.get('autoEq',defaultValue:false) as bool; crossfade=b.get('crossfade',defaultValue:false) as bool; cacheCapMb=b.get('cacheCapMb',defaultValue:500) as int; final eb=b.get('eqBands'); if(eb is List) eqBands=List<double>.from(eb.map((e)=>(e as num).toDouble())); }
+  void _save(){ HiveInit.settings.put('themeMode',themeMode.index); HiveInit.settings.put('amoled',amoled); HiveInit.settings.put('visualizer',visualizer); HiveInit.settings.put('autoCacheFav',autoCacheFav); HiveInit.settings.put('autoEq',autoEq); HiveInit.settings.put('crossfade',crossfade); HiveInit.settings.put('cacheCapMb',cacheCapMb); HiveInit.settings.put('eqBands',eqBands); }
+  void setThemeMode(ThemeMode m){ themeMode=m; _save(); notifyListeners(); }
+  void setAmoled(bool v){ amoled=v; _save(); notifyListeners(); }
+  void setVisualizer(bool v){ visualizer=v; _save(); notifyListeners(); }
+  void setAutoCacheFav(bool v){ autoCacheFav=v; _save(); notifyListeners(); }
+  void setAutoEq(bool v){ autoEq=v; _save(); notifyListeners(); }
+  void setCrossfade(bool v){ crossfade=v; _save(); notifyListeners(); }
+  void setCacheCap(int v){ cacheCapMb=v; _save(); notifyListeners(); }
+  void setEqBands(List<double> b){ eqBands=b; _save(); notifyListeners(); }
 }

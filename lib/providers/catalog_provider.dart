@@ -1,71 +1,17 @@
 import 'package:flutter/foundation.dart';
-import '../models/artist.dart';
-import '../models/artist_archive.dart';
-import '../models/song.dart';
-import '../services/data_service.dart';
-
+import '../models/song.dart'; import '../models/artist.dart'; import '../services/data_service.dart'; import '../core/constants/app_constants.dart';
 class CatalogProvider extends ChangeNotifier {
-  final DataService _data = DataService();
-  final List<Artist> _artists = [];
-  final Map<String, ArtistArchive> _archives = {};
-  bool isLoading = false;
-  String? error;
-
-  String get baseUrl => _data.baseUrl;
-  List<Artist> get artists => List.unmodifiable(_artists);
-
-  List<Song> get allSongs {
-    final out = <Song>[];
-    for (final a in _artists) {
-      final ar = _archives[a.id];
-      if (ar != null) out.addAll(ar.songs);
-    }
-    return out;
+  final DataService _svc=DataService();
+  List<Artist> artists=[]; Map<String,List<Song>> byArtist={}; List<Song> allSongs=[];
+  bool loading=false; String? error; String baseUrl=AppConstants.defaultBaseUrl;
+  Future<void> load() async{
+    loading=true; error=null; notifyListeners();
+    try{
+      artists=await _svc.fetchIndex(baseUrl); byArtist={}; allSongs=[];
+      for(final a in artists){ final s=await _svc.fetchArchive(baseUrl,a.archive); byArtist[a.id]=s; allSongs.addAll(s); }
+    }catch(e){ error='خطا در دریافت فهرست'; }
+    loading=false; notifyListeners();
   }
-
-  List<Song> byGenre(String genre) =>
-      allSongs.where((s) => s.genre == genre).toList();
-
-  Artist? artistById(String id) {
-    for (final a in _artists) {
-      if (a.id == id) return a;
-    }
-    return null;
-  }
-
-  ArtistArchive? archiveOf(String id) => _archives[id];
-
-  Future<void> loadIndex({bool force = false}) async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
-    try {
-      final list = await _data.fetchArtists(forceRefresh: force);
-      _artists
-        ..clear()
-        ..addAll(list);
-    } catch (_) {
-      error = 'خطا در دریافت فهرست هنرمندان. اتصال اینترنت را بررسی کنید.';
-    }
-    isLoading = false;
-    notifyListeners();
-  }
-
-  Future<void> loadArchive(Artist artist, {bool force = false}) async {
-    try {
-      final ar = await _data.fetchArchive(artist, forceRefresh: force);
-      _archives[artist.id] = ar;
-      notifyListeners();
-    } catch (_) {
-      error = 'خطا در دریافت آهنگ‌های ${artist.name}.';
-      notifyListeners();
-    }
-  }
-
-  Future<void> loadEverything({bool force = false}) async {
-    await loadIndex(force: force);
-    for (final a in List<Artist>.of(_artists)) {
-      await loadArchive(a, force: force);
-    }
-  }
+  List<Song> byGenre(String g)=>allSongs.where((s)=>s.genre==g).toList();
+  List<Song> search(String q){ final t=q.trim().toLowerCase(); if(t.isEmpty)return []; return allSongs.where((s)=>s.title.toLowerCase().contains(t)||s.artist.toLowerCase().contains(t)).toList(); }
 }

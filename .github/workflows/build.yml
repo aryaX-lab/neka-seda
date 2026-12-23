@@ -20,7 +20,7 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: flutter build apk --release --android-skip-build-dependency-validation
-      - name: Rename APK with version
+      - name: Rename APK
         run: |
           cd build/app/outputs/flutter-apk
           mv app-release.apk neka-seda-${GITHUB_REF_NAME}.apk
