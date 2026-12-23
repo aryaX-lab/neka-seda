@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart'; import 'package:provider/provider.dart';
-import '../providers/player_provider.dart'; import '../providers/catalog_provider.dart'; import '../core/theme/liquid_glass.dart'; import '../core/utils/formatters.dart'; import '../core/utils/haptics.dart'; import 'cover_image.dart';
+import '../providers/player_provider.dart'; import '../providers/catalog_provider.dart'; import '../core/theme/liquid_glass.dart'; import '../core/utils/formatters.dart'; import '../core/utils/haptics.dart'; import '../core/icons/app_icons.dart'; import 'cover_image.dart';
 class MiniPlayer extends StatelessWidget {
   const MiniPlayer({super.key});
-  @override Widget build(BuildContext context){
-    final player=context.watch<PlayerProvider>(); final song=player.currentSong; if(song==null)return const SizedBox.shrink();
+  @override
+  Widget build(BuildContext context){
+    final player=context.watch<PlayerProvider>(); final song=player.currentSong; if(song==null){return const SizedBox.shrink();}
     final cat=context.read<CatalogProvider>(); final dur=player.duration;
     return RepaintBoundary(child:Container(margin:const EdgeInsets.fromLTRB(12,0,12,8),child:Glass(radius:26,blur:24,padding:const EdgeInsets.all(10),child:Material(color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(26),onTap:(){ Haptics.medium(); Navigator.pushNamed(context,'/now_playing'); },child:Row(children:[
       CoverImage(url:song.absoluteCoverUrl(cat.baseUrl),size:48,radius:14), const SizedBox(width:12),
@@ -15,9 +16,11 @@ class MiniPlayer extends StatelessWidget {
           return Column(children:[ClipRRect(borderRadius:BorderRadius.circular(4),child:LinearProgressIndicator(value:v,minHeight:3,backgroundColor:Colors.black26)),const SizedBox(height:3),
             Directionality(textDirection:TextDirection.ltr,child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(FaNum.duration(pos),style:const TextStyle(fontSize:9,color:Colors.white54)),Text(FaNum.duration(dur),style:const TextStyle(fontSize:9,color:Colors.white54))]))]); }),
       ])),
-      IconButton(icon:const Icon(Icons.skip_previous_rounded,size:24),onPressed:(){ Haptics.light(); player.previous(); }),
-      IconButton(icon:Icon(player.isPlaying?Icons.pause_rounded:Icons.play_arrow_rounded,size:34),onPressed:(){ Haptics.medium(); player.playPause(); }),
-      IconButton(icon:const Icon(Icons.skip_next_rounded,size:28),onPressed:(){ Haptics.light(); player.next(); }),
+      Directionality(textDirection:TextDirection.ltr,child:Row(mainAxisSize:MainAxisSize.min,children:[
+        IconButton(icon:const AppIcon('prev',size:22),onPressed:(){ Haptics.light(); player.previous(); }),
+        IconButton(icon:AppIcon(player.isPlaying?'pause':'play',size:30,color:Colors.white),onPressed:(){ Haptics.medium(); player.playPause(); }),
+        IconButton(icon:const AppIcon('next',size:22),onPressed:(){ Haptics.light(); player.next(); }),
+      ])),
     ]))))));
   }
 }
