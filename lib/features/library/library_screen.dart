@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/library_provider.dart';
-import '../../providers/player_provider.dart';
 import '../../widgets/song_tile.dart';
 import '../../widgets/empty_state.dart';
 import '../../core/utils/haptics.dart';
