@@ -101,7 +101,7 @@ class NekaSedaApp extends StatelessWidget {
       ],
       child: Consumer<SettingsProvider>(builder: (context, st, _) {
         return DynamicColorBuilder(builder: (lightDyn, darkDyn) {
-          return MaterialApp(
+          return MaterialApp(home: const SplashScreen(), 
             title: 'نکا صدا',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.build(AppTheme.fallback(Brightness.light)),
