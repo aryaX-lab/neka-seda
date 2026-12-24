@@ -381,6 +381,14 @@ packages:
       url: "https://mirror-flutter.runflare.com"
     source: hosted
     version: "0.7.2"
+  json_annotation:
+    dependency: transitive
+    description:
+      name: json_annotation
+      sha256: "2a743920d81b7910627f68ee2c9ac1fc0bfee32b9fc3403587d7c6791ca12f80"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "4.12.0"
   just_audio:
     dependency: "direct main"
     description:
@@ -462,7 +470,7 @@ packages:
     source: hosted
     version: "0.12.20"
   material_color_utilities:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: material_color_utilities
       sha256: "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
@@ -629,6 +637,22 @@ packages:
       url: "https://mirror-flutter.runflare.com"
     source: hosted
     version: "2.2.1"
+  qr:
+    dependency: transitive
+    description:
+      name: qr
+      sha256: "2c0189dca64a3ab08dda7acd7911c89af2374f08eb4eaded3e8ef4609f3b9c8b"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "3.0.3"
+  qr_flutter:
+    dependency: "direct main"
+    description:
+      name: qr_flutter
+      sha256: "5095f0fc6e3f71d08adef8feccc8cea4f12eec18a2e31c2e8d82cb6019f4b097"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "4.1.0"
   record_use:
     dependency: transitive
     description:
@@ -645,6 +669,22 @@ packages:
       url: "https://mirror-flutter.runflare.com"
     source: hosted
     version: "0.28.0"
+  sensors_plus:
+    dependency: "direct main"
+    description:
+      name: sensors_plus
+      sha256: "89e2bfc3d883743539ce5774a2b93df61effde40ff958ecad78cd66b1a8b8d52"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "6.1.2"
+  sensors_plus_platform_interface:
+    dependency: transitive
+    description:
+      name: sensors_plus_platform_interface
+      sha256: "9e12a92569bf14ae04b2f086c3e087177a47e527b7666ae1bbe5f70f8450ab19"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "2.0.2"
   share_plus:
     dependency: "direct main"
     description:
@@ -730,6 +770,30 @@ packages:
       url: "https://mirror-flutter.runflare.com"
     source: hosted
     version: "1.10.2"
+  speech_to_text:
+    dependency: "direct main"
+    description:
+      name: speech_to_text
+      sha256: f2fabd017b5cb07f4e06d496b2d4b957e39534bc848f92b1e6acac80a10f4967
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "7.5.0"
+  speech_to_text_platform_interface:
+    dependency: transitive
+    description:
+      name: speech_to_text_platform_interface
+      sha256: "7e447356be3074c471223c9d179ef3f822475350b67ca923ec71ab3bf2ede214"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "2.5.0"
+  speech_to_text_windows:
+    dependency: transitive
+    description:
+      name: speech_to_text_windows
+      sha256: "2d1d10565b23262386b453b33656299608dc7a66784453735d6c1318f13f44d7"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "1.0.1"
   sqflite:
     dependency: transitive
     description:
@@ -898,6 +962,22 @@ packages:
       url: "https://mirror-flutter.runflare.com"
     source: hosted
     version: "2.4.4"
+  vibration:
+    dependency: "direct main"
+    description:
+      name: vibration
+      sha256: "6907992e941fd5bf6ddc3d96e689e5af9767abc77da2b3e1bef623d5be1beb70"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "3.3.0"
+  vibration_platform_interface:
+    dependency: transitive
+    description:
+      name: vibration_platform_interface
+      sha256: "1fb02a1874f5f77e6c524d1ddf2f40f7e978daa94d8e5475993bd5ba9f0d13da"
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "0.2.0"
   vm_service:
     dependency: transitive
     description:
@@ -922,6 +1002,14 @@ packages:
       url: "https://mirror-flutter.runflare.com"
     source: hosted
     version: "6.4.0"
+  workmanager:
+    dependency: "direct main"
+    description:
+      name: workmanager
+      sha256: f3c3ce6d79cce53eee4a29dd2e8328c25db5ba5d9062fcc5e8f3c71e0af9b7e4
+      url: "https://mirror-flutter.runflare.com"
+    source: hosted
+    version: "0.6.0"
   xdg_directories:
     dependency: transitive
     description:

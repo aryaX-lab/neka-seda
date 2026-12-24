@@ -1,0 +1,5 @@
+-keep class com.ryanheise.audioservice.** { *; }
+-keep class io.flutter.** { *; }
+-keep class androidx.** { *; }
+-keepattributes *Annotation*
+-dontwarn javax.annotation.**

@@ -1,7 +1,7 @@
 name: neka_seda
-description: "نکا صدا v2 - پخش‌کننده موسیقی مازنی"
+description: "نکا صدا v2.2.0 - پخش‌کننده موسیقی مازنی نسل ۲۰۲۷"
 publish_to: 'none'
-version: 2.1.17+217
+version: 2.2.0+220
 
 environment:
   sdk: '>=3.6.0 <4.0.0'
@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  material_color_utilities: ^0.13.0
   provider: ^6.1.4
   just_audio: ^0.10.6
   audio_service: ^0.18.19
@@ -28,6 +29,12 @@ dependencies:
   flutter_svg: ^2.6.0
   home_widget: ^0.11.0
   share_plus: ^13.3.1
+  # v2.2.0 additions
+  sensors_plus: ^6.1.0
+  speech_to_text: ^7.3.0
+  qr_flutter: ^4.1.0
+  vibration: ^3.1.0
+  workmanager: ^0.6.0
 
 dev_dependencies:
   flutter_test:
@@ -38,7 +45,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon.png
+    - assets/ambient/
   fonts:
+    - family: Lalezar
+      fonts:
+        - asset: assets/fonts/Lalezar-Regular.ttf
     - family: Estedad
       fonts:
         - asset: assets/fonts/Estedad-Medium.ttf
@@ -47,9 +58,6 @@ flutter:
           weight: 700
         - asset: assets/fonts/Estedad-Black.ttf
           weight: 900
-    - family: Lalezar
-      fonts:
-        - asset: assets/fonts/Lalezar-Regular.ttf
     - family: Vazirmatn
       fonts:
         - asset: assets/fonts/Vazirmatn-Regular.ttf

@@ -1,4 +1,4 @@
-name: Build Release APK
+name: Build Release APKs
 on:
   push:
     tags:
@@ -19,17 +19,20 @@ jobs:
           flutter-version: '3.50.3'
           channel: 'stable'
       - run: flutter pub get
+      - run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
       - run: flutter build apk --release --android-skip-build-dependency-validation
-      - name: Rename APK
+      - name: Rename APKs
         run: |
           cd build/app/outputs/flutter-apk
-          mv app-release.apk neka-seda-${GITHUB_REF_NAME}.apk
-          sha256sum neka-seda-${GITHUB_REF_NAME}.apk > neka-seda-${GITHUB_REF_NAME}.apk.sha256
+          mv app-armeabi-v7a-release.apk neka-seda-${GITHUB_REF_NAME}-armv7.apk
+          mv app-arm64-v8a-release.apk neka-seda-${GITHUB_REF_NAME}-arm64.apk
+          mv app-release.apk neka-seda-${GITHUB_REF_NAME}-universal.apk
+          sha256sum *.apk > checksums.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: neka-seda-release-apk
-          path: build/app/outputs/flutter-apk/neka-seda-*
+          name: neka-seda-release-apks
+          path: build/app/outputs/flutter-apk/*.apk
       - uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/neka-seda-*
+          files: build/app/outputs/flutter-apk/*.apk
           generate_release_notes: true
