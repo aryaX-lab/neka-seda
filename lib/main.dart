@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'services/hive_init.dart';
+import 'services/background_sync.dart';
 import 'services/audio_handler.dart';
 import 'services/cache_manager.dart';
 import 'services/stats_service.dart';
@@ -25,10 +26,11 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/library/artist_screen.dart';
 import 'features/library/genre_screen.dart';
 import 'features/library/playlist_screen.dart';
+import 'features/player/mazandaran_mode.dart';
 
 Future<void> main() async{
   WidgetsFlutterBinding.ensureInitialized();
-  try{ await HiveInit.init(); }catch(e){ /* hive optional */ }
+  try{ await HiveInit.init(); await BackgroundSync.init(); }catch(e){ /* optional */ }
   final handler=NekaAudioHandler();
   final settings=SettingsProvider();
   runApp(MultiProvider(providers:[
@@ -65,6 +67,7 @@ class NekaApp extends StatelessWidget {
       '/settings':(_)=>const SettingsScreen(),
       '/about':(_)=>const AboutScreen(),
       '/notifications':(_)=>const NotificationsScreen(),
+      '/mazandaran':(_)=>const MazandaranMode(),
       '/favorites':(_)=>const AppShell(initial:1),
     },
     onGenerateRoute:(s){

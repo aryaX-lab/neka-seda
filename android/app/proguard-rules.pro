@@ -3,7 +3,7 @@
 -keep class io.flutter.plugins.** { *; }
 -keep class io.flutter.embedding.** { *; }
 
-# Play Core (Flutter deferred components)
+# Play Core
 -dontwarn com.google.android.play.core.**
 -keep class com.google.android.play.core.** { *; }
 
@@ -26,6 +26,10 @@
 
 # Speech
 -keep class com.csdcorp.speech_to_text.** { *; }
+
+# Hive
+-keep class path.to.hive.** { *; }
+-keepclassmembers class * { @path.to.hive.TypeAdapter *; }
 
 # General
 -keepattributes *Annotation*
