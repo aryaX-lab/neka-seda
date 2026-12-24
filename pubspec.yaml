@@ -47,6 +47,9 @@ flutter:
           weight: 700
         - asset: assets/fonts/Estedad-Black.ttf
           weight: 900
+    - family: Lalezar
+      fonts:
+        - asset: assets/fonts/Lalezar-Regular.ttf
     - family: Vazirmatn
       fonts:
         - asset: assets/fonts/Vazirmatn-Regular.ttf
