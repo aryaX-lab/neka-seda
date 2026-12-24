@@ -27,6 +27,7 @@ class MainActivity : FlutterActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var sensorManager: SensorManager? = null
     private var proximitySensor: Sensor? = null
+    private var proximityListener: SensorEventListener? = null
     private var speechRecognizer: SpeechRecognizer? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -68,13 +69,14 @@ class MainActivity : FlutterActivity() {
                 sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
                 proximitySensor = sensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
                 if (proximitySensor != null) {
-                    sensorManager?.registerListener(object : SensorEventListener {
+                    proximityListener = object : SensorEventListener {
                         override fun onSensorChanged(event: SensorEvent) {
                             val distance = event.values[0]
                             mainHandler.post { sink?.success(distance) }
                         }
                         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-                    }, proximitySensor, SensorManager.SENSOR_DELAY_NORMAL)
+                    }
+                    sensorManager?.registerListener(proximityListener, proximitySensor, SensorManager.SENSOR_DELAY_NORMAL)
                     result.success(true)
                 } else { result.success(false) }
             } else { result.notImplemented() }
@@ -126,7 +128,16 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
-        try { equalizer?.release(); visualizer?.release(); sensorManager?.unregisterAll(); speechRecognizer?.destroy() } catch (e: Exception) {}
+        try {
+            equalizer?.release()
+            visualizer?.release()
+            if (proximityListener != null) {
+                sensorManager?.unregisterListener(proximityListener)
+            }
+            speechRecognizer?.destroy()
+        } catch (e: Exception) {
+            /* cleanup optional */
+        }
         super.onDestroy()
     }
 }
