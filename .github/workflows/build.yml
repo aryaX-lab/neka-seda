@@ -20,33 +20,16 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       
-      # Build 1: Split APKs
+      # Build split APKs only
       - name: Build split APKs
         run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
       
-      # Save split APKs
-      - name: Save split APKs
+      # Rename APKs
+      - name: Rename APKs
         run: |
-          mkdir -p /tmp/split-apks
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk /tmp/split-apks/neka-seda-${GITHUB_REF_NAME}-armv7.apk
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk /tmp/split-apks/neka-seda-${GITHUB_REF_NAME}-arm64.apk
-      
-      # Clean build directory
-      - name: Clean build
-        run: flutter clean
-      
-      # Build 2: Universal APK
-      - name: Build universal APK
-        run: flutter build apk --release --android-skip-build-dependency-validation
-      
-      # Collect all APKs
-      - name: Collect APKs
-        run: |
-          mkdir -p build/app/outputs/flutter-apk
-          cp /tmp/split-apks/neka-seda-${GITHUB_REF_NAME}-armv7.apk build/app/outputs/flutter-apk/
-          cp /tmp/split-apks/neka-seda-${GITHUB_REF_NAME}-arm64.apk build/app/outputs/flutter-apk/
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/neka-seda-${GITHUB_REF_NAME}-universal.apk
           cd build/app/outputs/flutter-apk
+          mv app-armeabi-v7a-release.apk neka-seda-${GITHUB_REF_NAME}-armv7.apk
+          mv app-arm64-v8a-release.apk neka-seda-${GITHUB_REF_NAME}-arm64.apk
           sha256sum neka-seda-*.apk > checksums.txt
           ls -lh neka-seda-*.apk
       
