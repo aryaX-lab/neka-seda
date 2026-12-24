@@ -12,7 +12,7 @@ class SongTile extends StatelessWidget {
       onTap:onTap??(){ Haptics.light(); player.playSongs([song],0,cat.baseUrl); },
       leading:CoverImage(url:song.absoluteCoverUrl(cat.baseUrl)),
       title:Text(song.title,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700)),
-      subtitle:Text('${song.artist} • ${FaNum.duration(Duration(milliseconds:player.durationMsOf(song)))}',maxLines:1,overflow:TextOverflow.ellipsis),
+      subtitle:Text('${song.artist} • ${FaNum.duration(Duration(milliseconds: player.durationMsOf(song)))}',maxLines:1,overflow:TextOverflow.ellipsis),
       trailing:Row(mainAxisSize:MainAxisSize.min,children:[
         if(cached)const Padding(padding:EdgeInsets.only(left:4),child:AppIcon('check',size:16,color:AppTheme.lagoon)),
         IconButton(icon:AppIcon(fav?'heart':'heart',size:20,color:fav?AppTheme.danger:Colors.white54),onPressed:(){ Haptics.favorite(); lib.toggleFavorite(song,autoCache:st.autoCacheFav,baseUrl:cat.baseUrl); }),

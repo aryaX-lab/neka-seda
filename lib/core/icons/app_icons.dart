@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 const Map<String,String> _i={
 'home':'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>',
 'library':'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><path d="M17.5 5l3.5 14"/>',
@@ -37,13 +38,26 @@ const Map<String,String> _i={
 'lyrics':'<path d="M4 6h16M4 11h10M4 16h7"/><path d="M17 13v5"/><circle cx="15.5" cy="18" r="1.6"/>',
 'speed':'<path d="M12 14l4-4"/><path d="M4 18a9 9 0 1 1 16 0"/>',
 };
+
 class AppIcon extends StatelessWidget {
-  final String name; final double size; final Color color; final double stroke;
-  const AppIcon(this.name,{super.key,this.size=24,this.color=Colors.white,this.stroke=1.8});
+  final String name;
+  final double size;
+  final Color color;
+  final double stroke;
+  const AppIcon(this.name, {super.key, this.size=24, this.color=Colors.white, this.stroke=1.8});
+
+  String _toHex(Color c) {
+    final r = (c.r * 255).round().clamp(0, 255).toRadixString(16).padLeft(2, '0');
+    final g = (c.g * 255).round().clamp(0, 255).toRadixString(16).padLeft(2, '0');
+    final b = (c.b * 255).round().clamp(0, 255).toRadixString(16).padLeft(2, '0');
+    return '#$r$g$b';
+  }
+
   @override
-  Widget build(BuildContext context){
-    final inner=_i[name]??_i['music']!;
-    final svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color.toARGB32().toRadixString(16).padLeft(8,'0').substring(2)}" stroke-width="$stroke" stroke-linecap="round" stroke-linejoin="round">$inner</svg>';
-    return SvgPicture.string(svg,width:size,height:size);
+  Widget build(BuildContext context) {
+    final inner = _i[name] ?? _i['music']!;
+    final hex = _toHex(color);
+    final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="$hex" stroke-width="$stroke" stroke-linecap="round" stroke-linejoin="round">$inner</svg>';
+    return SvgPicture.string(svg, width: size, height: size);
   }
 }

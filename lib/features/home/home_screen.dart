@@ -19,7 +19,7 @@ class HomeScreen extends StatelessWidget {
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               const Text('به نکا صدا خوش آمدید',style:TextStyle(fontFamily:'Estedad',fontSize:20,color:Colors.white)),
               const SizedBox(height:6),
-              Row(children:[const AppIcon('heart',size:18,color:AppTheme.danger),const SizedBox(width:6),Expanded(child:Text('وجود شما امسه افتخاره',style:TextStyle(fontFamily:'Vazirmatn',fontSize:16,fontWeight:FontWeight.w800,color:AppTheme.goldLight)))]),
+              Row(children:[const AppIcon('heart',size:18,color:AppTheme.danger),const SizedBox(width:6),Expanded(child:Row(children:[const AppIcon('heart',size:18,color:AppTheme.danger),const SizedBox(width:6),Expanded(child:Text('وجود شما امسه افتخاره',style:TextStyle(fontFamily:'Vazirmatn',fontSize:16,fontWeight:FontWeight.w800,color:AppTheme.goldLight)))]))]),
               const SizedBox(height:4), const Text('موسیقی مازنی همیشه تو جیبته',style:TextStyle(fontFamily:'Vazirmatn',color:Colors.white54,fontSize:11)),
             ])),
           ])).animate().fadeIn(duration:400.ms).slideY(begin:.1,end:0),

@@ -25,7 +25,7 @@ class AppTheme {
       surfaceContainerHighest:amoled?const Color(0xFF101010):(dark?card:Colors.white),
       outlineVariant:dark?const Color(0xFF334155):const Color(0xFFCBD5E1));
     final base=ThemeData(useMaterial3:true,colorScheme:cs);
-    const disp='Estedad', body='Vazirmatn';
+    const disp='Lalezar', body='Vazirmatn';
     final tt=base.textTheme.copyWith(
       displaySmall:TextStyle(fontFamily:disp,fontSize:44,height:1.12,fontWeight:FontWeight.w900,color:onSurf),
       headlineMedium:TextStyle(fontFamily:disp,fontSize:32,fontWeight:FontWeight.w700,color:onSurf),
